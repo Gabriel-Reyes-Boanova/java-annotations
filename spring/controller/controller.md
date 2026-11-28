@@ -620,19 +620,21 @@ public class UsuarioController {
 #### GET: listar
 
 ```java
-    @GetMapping                                            // responde a GET /api/usuarios
-    public List<UsuarioResponse> listar(                   // devolve uma lista de DTOs; o Spring converte para JSON
-            @RequestParam(required = false) String nome) { // lê "?nome=Ana" da URL; é opcional (pode ser null)
-        return service.listar(nome);                       // delega ao Service; status padrão: 200 OK
-    }
+   @GetMapping
+    public ResponseEntity<Page<UsuarioResponse>> listar( //retorna paginação
+                        @RequestParam(required = false) String nome, // lê "?nome=Ana" da URL; é opcional (pode ser null)
+                        @PageableDefault(size = 20) Pageable pageable) { // se não for enviado paginação, o padrão é 20
+
+    return ResponseEntity.ok(service.listar(nome, pageable));
+}
 ```
 
 #### GET: buscar por id
 
 ```java
     @GetMapping("/{id}")                                   // responde a GET /api/usuarios/5 ({id} é uma variável)
-    public UsuarioResponse buscar(@PathVariable Long id) { // @PathVariable pega o "5" da URL e converte para Long
-        return service.buscar(id);                         // se não existir, o Service lança exceção e o handler devolve 404
+    public ResponseEntity<UsuarioResponse> buscar(@PathVariable Long id) { // @PathVariable pega o "5" da URL e converte para Long
+        return ResponseEntity.ok(service.buscar(id));                         // se não existir, o Service lança exceção e o handler devolve 404
     }
 ```
 
@@ -657,11 +659,13 @@ public class UsuarioController {
 #### PUT: atualizar
 
 ```java
-    @PutMapping("/{id}")                                   // responde a PUT /api/usuarios/5
-    public UsuarioResponse atualizar(@PathVariable Long id,           // qual usuário alterar (vem da URL)
-                                     @Valid @RequestBody UsuarioRequest request) {  // novos dados (vêm do JSON) já validados
-        return service.atualizar(id, request);             // delega ao Service; status padrão: 200 OK
-    }
+    @PutMapping("/{id}")         // responde a Put /api/usuarios/5
+    public ResponseEntity<UsuarioResponse> atualizar(        
+                    @PathVariable Long id,     // Pega o id da url : /api/usuarios/5
+                    @Valid @RequestBody UsuarioRequest request) {    // Pega o corpo da requisição
+
+    return ResponseEntity.ok(service.atualizar(id, request));
+}
 ```
 
 #### DELETE: remover
