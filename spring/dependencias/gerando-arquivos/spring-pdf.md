@@ -7,7 +7,7 @@
 ![JasperReports](https://img.shields.io/badge/JasperReports-7.x-green)
 ![Status](https://img.shields.io/badge/status-estudo-blue)
 
-> Material de estudo e consulta. Os exemplos usam o mesmo domínio (um **Pedido** com itens) nas três bibliotecas, para você comparar o código lado a lado. Para gerar **planilhas**, veja o [.md de Excel com Apache POI](./gerando-excel-com-apache-poi.md).
+> Material de estudo e consulta. Os exemplos usam o mesmo domínio (um **Pedido** com itens) nas três bibliotecas, para você comparar o código lado a lado. Para gerar **planilhas**, veja o [.md de Excel com Apache POI](./spring-excell.md).
 
 ## Sumário
 
