@@ -5,7 +5,7 @@
 ![Apache POI](https://img.shields.io/badge/Apache%20POI-6.0-red)
 ![Status](https://img.shields.io/badge/status-estudo-blue)
 
-> Material de estudo e consulta. Cobre **criar**, **formatar**, **exportar em volume**, **ler/importar** e **testar** planilhas `.xlsx`, sempre com o Spring Boot em volta. Para gerar documentos **PDF**, veja o [.md de PDF](./gerando-pdf-no-spring.md).
+> Material de estudo e consulta. Cobre **criar**, **formatar**, **exportar em volume**, **ler/importar** e **testar** planilhas `.xlsx`, sempre com o Spring Boot em volta. Para gerar documentos **PDF**, veja o [.md de PDF](./spring-pdf.md).
 
 ## Sumário
 
