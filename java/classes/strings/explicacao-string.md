@@ -1,25 +1,26 @@
-# Métodos da classe String
+# String em Java: o que é, como criar e como funciona
 
 ![Java](https://img.shields.io/badge/Java-17%2B-orange?logo=openjdk&logoColor=white)
 ![Classe](https://img.shields.io/badge/java.lang-String-blue)
 ![Status](https://img.shields.io/badge/status-estudo-blue)
 
-> Este guia reúne os métodos mais usados para **trabalhar com texto** em Java. Para entender o que é uma String, por que ela é imutável e como funciona o String Pool, veja o guia [String em Java](string.md).
+> Este guia explica **o que é** uma String e **como ela funciona por dentro**. Para a lista de métodos (`length`, `split`, `replace`, `format`...), veja o guia [Métodos da classe String](metodos-string.md).
 
 ## Sumário
 
-- [Visão geral](#visão-geral)
-- [Tamanho e acesso: length, charAt, isEmpty e isBlank](#tamanho-e-acesso-length-charat-isempty-e-isblank)
-- [Busca: indexOf, contains, startsWith e endsWith](#busca-indexof-contains-startswith-e-endswith)
-- [Comparação](#comparação)
-- [Extração: substring e split](#extração-substring-e-split)
-- [Transformação](#transformação)
-- [Conversão: valueOf e array](#conversão-valueof-e-array)
-- [Ordenação (sort)](#ordenação-sort)
-- [Formatação: String.format, printf e formatted](#formatação-stringformat-printf-e-formatted)
-- [Expressões regulares: matches, replaceAll e split](#expressões-regulares-matches-replaceall-e-split)
-- [Outros métodos úteis](#outros-métodos-úteis)
-- [Tabela-resumo](#tabela-resumo)
+- [O que é uma String](#o-que-é-uma-string)
+- [Criando Strings](#criando-strings)
+- [Strings são imutáveis](#strings-são-imutáveis)
+- [O String Pool](#o-string-pool)
+- [Comparando Strings](#comparando-strings)
+- [Caracteres, Unicode e encoding](#caracteres-unicode-e-encoding)
+- [Concatenação e desempenho](#concatenação-e-desempenho)
+- [StringBuilder e StringBuffer](#stringbuilder-e-stringbuffer)
+- [Nulo, vazio e em branco](#nulo-vazio-e-em-branco)
+- [Caracteres especiais e escapes](#caracteres-especiais-e-escapes)
+- [Text blocks](#text-blocks)
+- [Convertendo de e para String](#convertendo-de-e-para-string)
+- [Strings em projetos Spring](#strings-em-projetos-spring)
 - [Exemplo completo explicado](#exemplo-completo-explicado)
 - [Armadilhas comuns](#armadilhas-comuns)
 - [Boas práticas](#boas-práticas)
@@ -27,992 +28,625 @@
 
 ---
 
-## Visão geral
+## O que é uma String
 
-Lembrete essencial: **Strings são imutáveis**. Nenhum método abaixo altera a String original: todos **devolvem um novo valor**, e você precisa guardá-lo.
+**String** é a classe do Java (`java.lang.String`) usada para representar **texto**: uma sequência de caracteres, como `"Olá, mundo"`, `"gabriel@exemplo.com"` ou `""` (texto vazio).
 
 ```java
-String s = "  Java  ";
-s.trim();              // resultado descartado: s continua "  Java  "
-s = s.trim();          // correto: s agora é "Java"
+String nome = "Gabriel";
+String vazia = "";
 ```
 
-| Categoria | Métodos |
+Duas coisas importam desde o início:
+
+| Característica | O que significa |
 |---|---|
-| **Tamanho e acesso** | `length`, `charAt`, `isEmpty`, `isBlank` |
-| **Busca** | `indexOf`, `lastIndexOf`, `contains`, `startsWith`, `endsWith` |
-| **Comparação** | `equals`, `equalsIgnoreCase`, `compareTo`, `compareToIgnoreCase`, `contentEquals`, `regionMatches` |
-| **Extração** | `substring`, `split`, `subSequence`, `lines` |
-| **Transformação** | `replace`, `replaceAll`, `replaceFirst`, `trim`, `strip`, `toLowerCase`, `toUpperCase`, `repeat`, `concat`, `join` |
-| **Conversão** | `valueOf`, `toCharArray`, `getBytes`, `copyValueOf`, `chars` |
-| **Ordenação** | `compareTo` com `Arrays.sort`, `Collections.sort`, `Comparator`, `Collator` |
-| **Formatação** | `String.format`, `formatted`, `printf` |
-| **Expressões regulares** | `matches`, `replaceAll`, `replaceFirst`, `split`, `Pattern` e `Matcher` |
-| **Outros** | `intern`, `hashCode`, `transform`, `indent`, `stripIndent`, `codePoints` |
+| **É um objeto**, não um tipo primitivo | `String` começa com maiúscula, pode ser `null` e tem métodos (`nome.length()`) |
+| **É imutável** | Depois de criada, uma String **nunca muda**; qualquer "alteração" cria outra String |
+
+Mesmo sendo uma classe, a String tem tratamento especial na linguagem: pode ser escrita como **literal** (`"texto"`) e concatenada com `+`, coisas que nenhuma outra classe permite.
+
+### String x char
+
+| | `char` | `String` |
+|---|---|---|
+| Representa | **Um** caractere | **Zero ou mais** caracteres |
+| Tipo | Primitivo | Objeto |
+| Aspas | Simples: `'A'` | Duplas: `"A"` |
+| Pode ser `null` | Não | Sim |
+| Tem métodos | Não (usa-se a classe `Character`) | Sim |
+
+```java
+char letra = 'A';          // um caractere
+String texto = "A";        // uma String com um caractere (não é a mesma coisa)
+```
+
+### O que a classe `String` implementa
+
+| Interface | Para que serve |
+|---|---|
+| `CharSequence` | Permite que métodos aceitem `String`, `StringBuilder` e outros de forma intercambiável |
+| `Comparable<String>` | Define a **ordem natural** (alfabética por código de caractere), usada em `sort` |
+| `Serializable` | Pode ser gravada e transmitida |
+
+A classe também é `final`: **ninguém pode estendê-la** (`class MinhaString extends String` não compila).
 
 ---
 
-## Tamanho e acesso: length, charAt, isEmpty e isBlank
+## Criando Strings
 
-### `length()`
-
-Quantidade de caracteres (unidades `char`).
+| Forma | Exemplo | Observação |
+|---|---|---|
+| **Literal** | `String s = "Java";` | A mais comum e a recomendada |
+| `new String(...)` | `String s = new String("Java");` | Cria um objeto novo; raramente é necessário |
+| De um `char[]` | `new String(new char[]{'o','i'})` | Resulta em `"oi"` |
+| De bytes | `new String(bytes, StandardCharsets.UTF_8)` | Sempre informe o charset |
+| `String.valueOf(...)` | `String.valueOf(42)` | Converte qualquer tipo em texto |
+| Concatenação | `"Olá, " + nome` | Veja [Concatenação](#concatenação-e-desempenho) |
+| `String.join` | `String.join("-", "a", "b", "c")` | Resulta em `a-b-c` |
+| `repeat` | `"x".repeat(3)` | Resulta em `xxx` (Java 11+) |
+| `StringBuilder` | `sb.toString()` | Para montar texto aos poucos |
+| **Text block** | `"""..."""` | Texto com várias linhas (Java 15+) |
+| `String.format` / `formatted` | `"Olá, %s".formatted("Ana")` | Texto com valores inseridos |
 
 ```java
-"Java".length();     // 4
-"".length();         // 0
+String a = "Java";                                   // literal
+String b = new String("Java");                       // objeto novo (evite)
+String c = String.valueOf(2026);                     // "2026"
+String d = String.join(", ", "Ana", "Bia", "Caio");  // "Ana, Bia, Caio"
+String e = "-".repeat(10);                           // "----------"
 ```
 
-Não confunda os três "tamanhos" do Java:
+> [!TIP]
+> Prefira sempre o **literal**. `new String("Java")` cria um objeto desnecessário e leva à confusão entre `==` e `equals` (veja o [String Pool](#o-string-pool)).
 
-| Estrutura | Como obter o tamanho |
-|---|---|
-| `String` | `texto.length()` (com parênteses) |
-| Array | `array.length` (**sem** parênteses) |
-| `List`, `Set`, `Map` | `colecao.size()` |
+---
 
-### `charAt(int indice)`
+## Strings são imutáveis
 
-Devolve o caractere em uma posição. A contagem começa em **0**.
+**Imutável** significa que o conteúdo de uma String não pode ser alterado depois de criada. Os métodos que parecem alterar, na verdade **devolvem uma nova String** e deixam a original intacta.
 
 ```java
 String s = "Java";
-s.charAt(0);                    // 'J'
-s.charAt(3);                    // 'a'
-s.charAt(s.length() - 1);       // 'a'  (último caractere)
-s.charAt(4);                    // StringIndexOutOfBoundsException: Index 4 out of bounds for length 4
+s.toUpperCase();            // cria "JAVA", mas ninguém guardou o resultado
+System.out.println(s);      // Java   (continua igual)
+
+s = s.toUpperCase();        // guarda o resultado na variável
+System.out.println(s);      // JAVA
 ```
 
-```text
- J   a   v   a
-[0] [1] [2] [3]      índice válido: de 0 até length() - 1
+```mermaid
+flowchart LR
+    A["s"] --> B["'Java'"]
+    subgraph depois["Depois de s = s.toUpperCase()"]
+        C["s"] --> D["'JAVA' (objeto novo)"]
+        E["'Java' (objeto antigo, sem referência)"]
+    end
 ```
 
-Percorrer uma String caractere por caractere:
-
-```java
-String texto = "banana";
-for (int i = 0; i < texto.length(); i++) {
-    char c = texto.charAt(i);
-    // ...
-}
-
-for (char c : texto.toCharArray()) {      // forma mais curta
-    // ...
-}
-```
-
-### `isEmpty()` e `isBlank()`
-
-| Texto | `isEmpty()` | `isBlank()` |
-|---|---|---|
-| `""` | `true` | `true` |
-| `"   "` | `false` | `true` |
-| `"Ana"` | `false` | `false` |
-
-```java
-"".isEmpty();        // true
-"   ".isEmpty();     // false  (tem 3 espaços)
-"   ".isBlank();     // true   (só espaços em branco; Java 11+)
-```
-
-Ambos lançam `NullPointerException` se a String for `null`. A checagem segura é:
-
-```java
-if (texto == null || texto.isBlank()) {
-    // sem conteúdo útil
-}
-```
-
----
-
-## Busca: indexOf, contains, startsWith e endsWith
-
-### `indexOf` e `lastIndexOf`
-
-Devolvem a **posição** da primeira (ou da última) ocorrência, ou **`-1`** se não existir.
-
-```java
-String s = "banana";
-s.indexOf('a');          // 1   primeira ocorrência
-s.indexOf("an");         // 1   também aceita texto
-s.indexOf('a', 2);       // 3   procurando a partir da posição 2
-s.lastIndexOf('a');      // 5   última ocorrência
-s.indexOf("z");          // -1  não encontrou
-s.indexOf("");           // 0
-```
-
-| Método | O que faz |
-|---|---|
-| `indexOf(x)` | Primeira ocorrência |
-| `indexOf(x, desde)` | Primeira ocorrência a partir de `desde` |
-| `lastIndexOf(x)` | Última ocorrência |
-
-O `x` pode ser `char` (`'a'`) ou `String` (`"an"`). Uso clássico: pegar a extensão de um arquivo.
-
-```java
-String arquivo = "relatorio.final.pdf";
-String extensao = arquivo.substring(arquivo.lastIndexOf('.') + 1);    // "pdf"
-```
-
-### `contains`
-
-Responde **sim ou não**: o texto aparece dentro da String? Diferencia maiúsculas e minúsculas.
-
-```java
-"Spring Boot".contains("Boot");     // true
-"Spring Boot".contains("boot");     // false
-"abc".contains("");                 // true
-```
-
-Para ignorar a caixa, converta os dois lados: `a.toLowerCase().contains(b.toLowerCase())`.
-
-### `startsWith` e `endsWith`
-
-```java
-String arquivo = "relatorio.pdf";
-arquivo.startsWith("rel");              // true
-arquivo.endsWith(".pdf");               // true
-"relatorio".startsWith("lat", 2);       // true  (a partir da posição 2)
-```
-
-| Quero saber se... | Use |
-|---|---|
-| O texto existe em qualquer lugar | `contains` |
-| Em que posição existe | `indexOf` |
-| Começa com... | `startsWith` |
-| Termina com... | `endsWith` |
-
----
-
-## Comparação
-
-### `equals` e `equalsIgnoreCase`
-
-```java
-"java".equals("Java");               // false  (diferencia maiúsculas)
-"java".equalsIgnoreCase("JAVA");     // true
-"java".equals(null);                 // false  (não lança exceção)
-"java".equalsIgnoreCase(null);       // false
-```
+A variável `s` é só uma **referência**. O que muda é para qual objeto ela aponta; o objeto `"Java"` original não foi alterado.
 
 > [!WARNING]
-> Nunca compare conteúdo de Strings com `==`: ele compara **referências**. Use sempre `equals`. Escreva o literal na frente (`"admin".equals(usuario)`) para se proteger de `null`.
+> O erro mais comum de quem começa: chamar `texto.trim()`, `texto.replace(...)` ou `texto.toLowerCase()` e **esquecer de guardar o resultado**. O código compila, não dá erro e simplesmente não faz nada.
 
-### `compareTo` e `compareToIgnoreCase`
+### Por que as Strings são imutáveis
 
-Comparam a **ordem alfabética** (na verdade, a ordem dos códigos Unicode) e devolvem um número:
-
-| Resultado | Significa |
+| Vantagem | Explicação |
 |---|---|
-| Negativo | A String vem **antes** |
-| `0` | São iguais |
-| Positivo | A String vem **depois** |
+| **Segurança entre threads** | Um objeto que nunca muda pode ser compartilhado por várias threads sem risco |
+| **Segurança** | Valores usados como nome de arquivo, URL ou usuário não podem ser alterados "por baixo dos panos" depois de validados |
+| **Reaproveitamento** | A JVM pode compartilhar a mesma String em vários pontos (o [String Pool](#o-string-pool)) |
+| **Chaves de `Map` e `Set`** | O `hashCode` não muda, então a String é uma chave confiável |
+| **Cache do hash** | O `hashCode` é calculado uma vez e guardado |
 
-```java
-"a".compareTo("b");               // -1
-"apple".compareTo("banana");      // -1
-"b".compareTo("a");               //  1
-"x".compareTo("x");               //  0
-"abc".compareTo("abcd");          // -1   (mais curta vem antes)
-"casa".compareTo("carro");        //  1   ('s' vem depois de 'r')
-"Z".compareTo("a");               // -7   (maiúsculas vêm antes das minúsculas)
-"Z".compareToIgnoreCase("a");     // 25   ('z' vem depois de 'a')
-```
-
-> [!NOTE]
-> O valor exato (`-7`, `25`) não deve ser usado. Confie só no **sinal**: negativo, zero ou positivo.
-
-### Outras comparações
-
-```java
-// compara com qualquer CharSequence (por exemplo, um StringBuilder)
-"abc".contentEquals(new StringBuilder("abc"));          // true
-
-// compara só um trecho (o 1º argumento true ignora a caixa)
-"Hello World".regionMatches(true, 6, "WORLD", 0, 5);    // true
-```
-
-| Método | Quando usar |
-|---|---|
-| `equals` | Comparação normal de conteúdo |
-| `equalsIgnoreCase` | Ignorando maiúsculas e minúsculas |
-| `compareTo` | Ordenar ou saber quem vem antes |
-| `contentEquals` | Comparar `String` com `StringBuilder` |
-| `regionMatches` | Comparar só um pedaço do texto |
+O custo: cada "alteração" cria um objeto novo. Em laços que montam textos grandes, isso pesa, e é por isso que existe o [`StringBuilder`](#stringbuilder-e-stringbuffer).
 
 ---
 
-## Extração: substring e split
+## O String Pool
 
-### `substring`
-
-Devolve um **pedaço** da String. O início é **inclusivo** e o fim é **exclusivo**.
+Como Strings são imutáveis, a JVM mantém uma área de memória chamada **String Pool** onde guarda **uma única cópia** de cada literal. Quando você escreve o mesmo literal duas vezes, as duas variáveis apontam para o mesmo objeto.
 
 ```java
-String s = "Spring Boot";
-s.substring(7);          // "Boot"      (da posição 7 até o fim)
-s.substring(0, 6);       // "Spring"    (posições 0 a 5)
-"Spring".substring(3, 3);   // ""       (início = fim dá texto vazio)
-"Java".substring(4);        // ""       (início = length() também é válido)
+String a = "java";
+String b = "java";
+String c = new String("java");
+
+System.out.println(a == b);          // true   (mesmo objeto do pool)
+System.out.println(a == c);          // false  (new cria outro objeto, fora do pool)
+System.out.println(a.equals(c));     // true   (mesmo conteúdo)
+System.out.println(a == c.intern()); // true   (intern() devolve o objeto do pool)
 ```
 
-```text
- S  p  r  i  n  g     B  o  o  t
-[0][1][2][3][4][5][6][7][8][9][10]
- └────── (0, 6) ─────┘  └─ (7) ──┘
+```mermaid
+flowchart LR
+    subgraph pilha["Variáveis"]
+        A["a"]
+        B["b"]
+        C["c"]
+    end
+    subgraph heap["Memória (heap)"]
+        P["String Pool: 'java'"]
+        N["Objeto criado por new: 'java'"]
+    end
+    A --> P
+    B --> P
+    C --> N
 ```
 
-Erros comuns (`StringIndexOutOfBoundsException`):
-
-```java
-"Java".substring(5);          // Range [5, 4) out of bounds for length 4
-"Spring".substring(4, 2);     // Range [4, 2) out of bounds for length 6   (início maior que o fim)
-```
-
-> [!NOTE]
-> O texto da mensagem de erro varia entre versões do Java. O que importa é que o início não pode ser maior que o fim, nem o fim maior que `length()`.
-
-Receitas:
-
-```java
-s.substring(s.length() - 3);                              // últimos 3 caracteres: "oot"
-texto.substring(0, 1).toUpperCase() + texto.substring(1); // primeira letra maiúscula: "java" -> "Java"
-```
-
-### `split`
-
-**Quebra** a String em partes e devolve um **array** `String[]`. O argumento é uma **expressão regular**.
-
-```java
-"a,b,c".split(",");              // [a, b, c]
-"Ana;30;SP".split(";");          // [Ana, 30, SP]
-"a  b   c".split("\\s+");        // [a, b, c]   (um ou mais espaços)
-"2026-12-17".split("-")[1];      // "12"
-```
-
-#### O que `split` faz com campos vazios
-
-| Chamada | Resultado | Observação |
+| Expressão | Resultado | Motivo |
 |---|---|---|
-| `"a,b,,c,,".split(",")` | `[a, b, , c]` (4 itens) | Vazios **no final** são descartados |
-| `"a,b,,c,,".split(",", -1)` | `[a, b, , c, , ]` (6 itens) | Com limite negativo, mantém todos |
-| `"a,b,,c,,".split(",", 2)` | `[a, b,,c,,]` | Limite 2 gera no máximo 2 partes |
-| `" a b".split(" ")` | `[, a, b]` | Vazio **no início** é mantido |
-| `"".split(",")` | `[""]` (1 item) | Texto vazio devolve um array com um item vazio |
-| `"abc".split(",")` | `[abc]` | Sem o separador, devolve o texto inteiro |
-| `"abc".split("")` | `[a, b, c]` | Separador vazio quebra em caracteres |
-| `"chave=valor=com=igual".split("=", 2)` | `[chave, valor=com=igual]` | Limite 2 é ótimo para separar "chave=valor" |
+| `"abc" == "ab" + "c"` | `true` | O compilador junta constantes em tempo de compilação, e o resultado é um literal do pool |
+| `"abc" == x + "c"` (com `String x = "ab"`) | `false` | A concatenação com variável acontece **em tempo de execução** e cria um objeto novo |
+| `"abc" == (x + "c").intern()` | `true` | `intern()` devolve a versão do pool |
 
-#### Cuidado: o separador é regex
-
-Alguns caracteres têm **significado especial** em regex e precisam de escape:
-
-```java
-"1.2.3".split(".").length;           // 0   ('.' casa com QUALQUER caractere!)
-"1.2.3".split("\\.");                // [1, 2, 3]
-
-"a|b".split("|");                    // [a, |, b]   ('|' significa "ou")
-"a|b".split("\\|");                  // [a, b]
-
-"a.b".split(Pattern.quote("."));     // [a, b]   (quote() trata o texto como literal)
-"Ana, Bia;Caio  Dani".split("[,;\\s]+").length;   // 4   (vários separadores)
-```
-
-| Caractere especial | Escape no `split` |
-|---|---|
-| `.` | `"\\."` |
-| `\|` | `"\\\|"` |
-| `$`, `^`, `*`, `+`, `?` | `"\\$"`, `"\\^"`, `"\\*"`, `"\\+"`, `"\\?"` |
-| `(`, `)`, `[`, `]`, `{`, `}` | com `\\` na frente |
-| Qualquer texto fixo | `Pattern.quote(texto)` |
-
-### Outros
-
-```java
-"Java".subSequence(0, 2);                   // "Ja"   (igual ao substring, devolve CharSequence)
-"a\nb\r\nc".lines().toList();               // [a, b, c]   (Java 11+; aceita \n e \r\n)
-```
+> [!IMPORTANT]
+> O pool é um detalhe interno. **Não programe baseado nele.** Para comparar o conteúdo de duas Strings, use sempre `equals`.
 
 ---
 
-## Transformação
+## Comparando Strings
 
-### `replace`, `replaceAll` e `replaceFirst`
-
-| Método | O que troca | O argumento é regex? |
-|---|---|---|
-| `replace(a, b)` | **Todas** as ocorrências | **Não** (texto literal) |
-| `replaceAll(regex, b)` | **Todas** as ocorrências | **Sim** |
-| `replaceFirst(regex, b)` | Só a **primeira** | **Sim** |
-
-```java
-"banana".replace('a', 'o');                   // "bonono"
-"banana".replace("an", "AN");                 // "bANANa"
-"a-b-c".replace("-", "");                     // "abc"   (remover = trocar por vazio)
-
-"banana".replaceAll("[aeiou]", "*");          // "b*n*n*"
-"a   b    c".replaceAll("\\s+", " ");         // "a b c"  (colapsa espaços)
-"(51) 99999-1234".replaceAll("\\D", "");      // "51999991234"  (só dígitos)
-"banana".replaceFirst("a", "A");              // "bAnana"
-```
-
-> [!WARNING]
-> `replace(".", "-")` troca **pontos**: `"a.b"` vira `"a-b"`. Já `replaceAll(".", "-")` trata o ponto como regex ("qualquer caractere") e transforma `"a.b"` em `"---"`. Para trocar texto literal, use **`replace`**.
-
-#### Grupos de captura: reorganizar o texto
-
-Em `replaceAll`, `$1`, `$2`... referenciam os trechos entre parênteses do regex:
+| Operador / método | O que compara |
+|---|---|
+| `==` | Se as duas variáveis apontam para o **mesmo objeto** (identidade) |
+| `equals` | Se o **conteúdo** é igual |
+| `equalsIgnoreCase` | Conteúdo igual, ignorando maiúsculas e minúsculas |
+| `compareTo` | Ordem alfabética (negativo, zero ou positivo) |
 
 ```java
-"12345678901".replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.$2.$3-$4");   // "123.456.789-01"
-```
+String entrada = new Scanner(System.in).nextLine();   // por exemplo, o usuário digita "sim"
 
-#### O `$` na substituição
-
-```java
-"x".replaceAll("x", "$");   // IllegalArgumentException: Illegal group reference: group index is missing
-```
-
-Quando o texto de substituição pode conter `$` ou `\`, proteja-o:
-
-```java
-"preço".replaceAll("ç", Matcher.quoteReplacement("$"));    // "pre$o"
-```
-
-### `trim` e `strip`
-
-Removem espaços das **pontas** (nunca do meio).
-
-```java
-"  oi  ".trim();            // "oi"
-"  oi  ".strip();           // "oi"
-"  oi  ".stripLeading();    // "oi  "   (só o começo)
-"  oi  ".stripTrailing();   // "  oi"   (só o fim)
-```
-
-| | `trim()` | `strip()` (Java 11+) |
-|---|---|---|
-| Remove | Caracteres de código até `U+0020` (espaço, tab, quebra de linha) | Todo espaço em branco do Unicode (`Character.isWhitespace`) |
-| Espaço largo (`\u2003`) | **Não** remove | Remove |
-| Espaço não separável (`\u00a0`) | Não remove | **Não remove** |
-
-```java
-"\u2003oi\u2003".trim().length();    // 4  (o espaço largo ficou)
-"\u2003oi\u2003".strip().length();   // 2
-"\u00a0oi\u00a0".strip().length();   // 4  (nenhum dos dois remove o espaço não separável)
+if (entrada == "sim") { ... }          // ERRADO: pode ser false mesmo digitando "sim"
+if (entrada.equals("sim")) { ... }     // correto
+if ("sim".equals(entrada)) { ... }     // correto e protegido contra null
 ```
 
 > [!TIP]
-> Em projetos novos prefira **`strip()`**. Textos copiados de páginas web e documentos podem trazer o espaço não separável (`\u00a0`): troque-o antes com `texto.replace('\u00a0', ' ').strip()`.
+> Escreva o **literal na frente**: `"admin".equals(usuario)`. Se `usuario` for `null`, o resultado é `false`; já `usuario.equals("admin")` lançaria `NullPointerException`.
 
-### `toLowerCase` e `toUpperCase`
+Os detalhes de `equals`, `equalsIgnoreCase` e `compareTo` estão no guia de [métodos](metodos-string.md#comparação).
+
+---
+
+## Caracteres, Unicode e encoding
+
+Por dentro, uma String é uma sequência de unidades `char` de 16 bits (codificação **UTF-16**). Quase todos os caracteres do português cabem em uma unidade, mas **alguns símbolos ocupam duas** (os chamados *surrogate pairs*): emojis, ideogramas raros, símbolos musicais.
 
 ```java
-"Java".toUpperCase();         // "JAVA"
-"JAVA".toLowerCase();         // "java"
-"straße".toUpperCase();       // "STRASSE"   (o tamanho pode mudar!)
+String t = "Olá 𝄞";                                   // o último símbolo é a clave de sol musical
+
+System.out.println(t.length());                        // 6  (conta unidades char)
+System.out.println(t.codePointCount(0, t.length()));   // 5  (conta caracteres reais)
 ```
 
-Os dois dependem do **idioma** (`Locale`). O caso clássico é o turco, em que o "I" maiúsculo vira um "ı" sem ponto:
+| Método | O que conta |
+|---|---|
+| `length()` | Unidades `char` (UTF-16) |
+| `codePointCount(0, length())` | Caracteres Unicode de verdade |
+
+Para a maior parte dos textos em português, `length()` basta. A diferença só aparece com emojis e símbolos fora do plano básico.
+
+### Texto e bytes: o charset
+
+Para gravar em arquivo ou enviar pela rede, a String vira **bytes**, e o número de bytes depende do **charset**:
 
 ```java
-"TITLE".toLowerCase(Locale.forLanguageTag("tr"));    // "tıtle"   (!)
-"TITLE".toLowerCase(Locale.ROOT);                    // "title"
+"é".getBytes(StandardCharsets.UTF_8).length;        // 2 bytes
+"é".getBytes(StandardCharsets.ISO_8859_1).length;   // 1 byte
+"𝄞".getBytes(StandardCharsets.UTF_8).length;        // 4 bytes (símbolo fora do plano básico)
+```
+
+Ler bytes com o charset errado estraga o texto (o famoso "olÃ¡" no lugar de "olá"):
+
+```java
+byte[] bytes = "olá".getBytes(StandardCharsets.UTF_8);
+
+new String(bytes, StandardCharsets.UTF_8);        // "olá"
+new String(bytes, StandardCharsets.ISO_8859_1);   // texto corrompido (4 caracteres em vez de 3)
 ```
 
 > [!IMPORTANT]
-> Para comparações e identificadores técnicos (e-mail, chaves, extensões), use **`toLowerCase(Locale.ROOT)`**. Sem o argumento, o resultado depende do idioma da máquina onde o programa roda.
+> Informe **sempre** o charset (`StandardCharsets.UTF_8`) ao converter entre String e bytes. Desde o Java 18 o padrão da plataforma é UTF-8, mas deixar explícito evita surpresas em sistemas e versões mais antigos.
 
-### `repeat`, `concat` e `join`
+### Acentos: duas formas de escrever o mesmo "é"
+
+O Unicode permite escrever o "é" de duas formas visualmente iguais: um caractere só (`\u00e9`) ou um "e" seguido de um acento combinante (`e\u0301`).
 
 ```java
-"ab".repeat(3);                          // "ababab"
-"-".repeat(20);                          // "--------------------"
-"ab".repeat(0);                          // ""
+String composto = "\u00e9";
+String decomposto = "e\u0301";
 
-"a".concat("b");                         // "ab"   (o mesmo que "a" + "b", mas não aceita null)
+composto.length();                  // 1
+decomposto.length();                // 2
+composto.equals(decomposto);        // false (apesar de parecerem idênticas)
 
-String.join("-", "a", "b", "c");         // "a-b-c"
-String.join(", ", List.of("x", "y"));    // "x, y"
-String.join(",", "a", null, "c");        // "a,null,c"   (null vira o texto "null")
+Normalizer.normalize(decomposto, Normalizer.Form.NFC).equals(composto);   // true
 ```
+
+Se o texto vem de fontes diferentes (arquivo, formulário, outro sistema), normalize com `Normalizer` antes de comparar.
 
 ---
 
-## Conversão: valueOf e array
+## Concatenação e desempenho
 
-### `String.valueOf`
-
-Converte **qualquer tipo** para texto. É um método estático.
-
-| Chamada | Resultado |
-|---|---|
-| `String.valueOf(10)` | `"10"` |
-| `String.valueOf(3.5)` | `"3.5"` |
-| `String.valueOf(true)` | `"true"` |
-| `String.valueOf('c')` | `"c"` |
-| `String.valueOf(new char[]{'a','b'})` | `"ab"` |
-| `String.valueOf(new char[]{'a','b','c','d'}, 1, 2)` | `"bc"` (a partir da posição 1, 2 caracteres) |
-| `String.valueOf((Object) null)` | `"null"` |
-| `String.valueOf(1.0f / 3)` | `"0.33333334"` |
-| `String.valueOf(0.1 + 0.2)` | `"0.30000000000000004"` |
-
-> [!WARNING]
-> `String.valueOf((char[]) null)` lança `NullPointerException`, enquanto `String.valueOf((Object) null)` devolve `"null"`. Se a variável for do tipo `String`, prefira `Objects.toString(texto, "")`.
-
-`valueOf` x alternativas:
-
-| Forma | Observação |
-|---|---|
-| `String.valueOf(x)` | Clara; funciona com `null` em objetos |
-| `Integer.toString(x)` | Específica para `int` |
-| `"" + x` | Funciona, mas esconde a intenção |
-| `objeto.toString()` | Lança exceção se for `null` |
-
-O caminho inverso (texto para número) usa `Integer.parseInt`, `Double.parseDouble` e similares. Veja a seção de conversões no guia [String em Java](string.md#convertendo-de-e-para-string).
-
-### Array: de String para array e de array para String
-
-**Texto para array de caracteres: `toCharArray`**
+O operador `+` junta textos, mas segue regras que surpreendem:
 
 ```java
-char[] letras = "java".toCharArray();
-Arrays.toString(letras);        // [j, a, v, a]
-letras.length;                  // 4 (sem parênteses)
+"a" + 1 + 2;          // "a12"  (da esquerda para a direita: vira texto no primeiro "+")
+1 + 2 + "a";          // "3a"   (1 + 2 é soma; depois vira texto)
+'a' + 'b';            // 195    (dois char somados viram int!)
+"" + 'a' + 'b';       // "ab"   (começando com texto, tudo vira texto)
 
-new String(letras);             // "java"   (de volta para String)
-String.valueOf(letras);         // "java"
+String n = null;
+"valor: " + n;        // "valor: null"   (null vira o texto "null", sem exceção)
 ```
 
-**Texto para array de partes: `split`**
+### Concatenar em laço
+
+Cada `+` cria uma String nova. Em um laço grande isso gera milhares de objetos descartados:
 
 ```java
-String[] partes = "a-b-c".split("-");     // ["a", "b", "c"]
-```
-
-**Texto para bytes: `getBytes`**
-
-```java
-Arrays.toString("Hi".getBytes(StandardCharsets.UTF_8));    // [72, 105]
-```
-
-**Array de String para texto: `String.join`**
-
-```java
-String.join("+", partes);                 // "a+b+c"
-```
-
-### Arrays de String: o básico
-
-```java
-String[] frutas = {"maçã", "uva", "pera"};     // declarar e preencher
-String[] vazio = new String[3];                // [null, null, null]  (elementos começam como null!)
-
-frutas.length;                                 // 3
-frutas[0];                                     // "maçã"
-frutas[frutas.length - 1];                     // "pera"
-
-for (String f : frutas) {                      // percorrer
-    System.out.print(f.length() + " ");        // 4 3 4
+// Ruim: uma String nova a cada volta
+String resultado = "";
+for (int i = 0; i < 10_000; i++) {
+    resultado += i + ",";
 }
+
+// Bom: um único StringBuilder
+StringBuilder sb = new StringBuilder();
+for (int i = 0; i < 10_000; i++) {
+    sb.append(i).append(',');
+}
+String resultado2 = sb.toString();
 ```
 
-| Operação | Código | Resultado |
+| Situação | Melhor escolha |
+|---|---|
+| Juntar poucos pedaços, fora de laço | `+` (o compilador já otimiza) |
+| Montar texto dentro de um laço | `StringBuilder` |
+| Juntar uma coleção com separador | `String.join` ou `Collectors.joining` |
+| Texto com valores formatados | `String.format` ou `formatted` |
+
+---
+
+## StringBuilder e StringBuffer
+
+Uma `String` não muda; o `StringBuilder` é o contrário: **um texto mutável**, feito para ser montado e alterado sem criar objetos a cada passo.
+
+```java
+StringBuilder sb = new StringBuilder("abc");
+sb.append("def");          // abcdef
+sb.insert(0, "X");         // Xabcdef
+sb.reverse();              // fedcbaX
+String texto = sb.toString();
+```
+
+| Método | O que faz | Exemplo (parte de `"abcdef"`) |
 |---|---|---|
-| Mostrar o conteúdo | `Arrays.toString(frutas)` | `[maçã, uva, pera]` |
-| Preencher | `Arrays.fill(vazio, "")` | `[, ]` |
-| Copiar e ampliar | `Arrays.copyOf(frutas, 5)` | `[maçã, uva, pera, null, null]` |
-| Array para lista editável | `new ArrayList<>(Arrays.asList(frutas))` | lista que aceita `add` |
-| Array para lista imutável | `List.of(frutas)` | `add` lança `UnsupportedOperationException` |
-| Lista para array | `lista.toArray(new String[0])` | `String[]` |
-| Aplicar uma função | `Arrays.stream(frutas).map(String::toUpperCase).toList()` | `[MAÇÃ, UVA, PERA]` |
-| Comparar conteúdo | `Arrays.equals(a, b)` | `true` se iguais |
-| Matriz | `Arrays.deepToString(matriz)` | `[[a, b], [c]]` |
-
-> [!WARNING]
-> `array1.equals(array2)` compara **referências**, e dá `false` para arrays com o mesmo conteúdo. Use `Arrays.equals(array1, array2)`. Também não imprima um array direto: `System.out.println(frutas)` mostra algo como `[Ljava.lang.String;@1b6d3586`.
-
----
-
-## Ordenação (sort)
-
-A ordem **natural** das Strings é alfabética pelo código Unicode (`compareTo`). Isso tem consequências importantes: **maiúsculas vêm antes das minúsculas**, e **letras acentuadas vêm depois do `z`**.
-
-### Ordenar um array: `Arrays.sort`
+| `append(x)` | Adiciona ao fim (aceita qualquer tipo) | `append(42)` |
+| `insert(pos, x)` | Insere em uma posição | `insert(0, "X")` dá `Xabcdef` |
+| `deleteCharAt(i)` | Remove um caractere | `deleteCharAt(2)` dá `abdef` |
+| `delete(ini, fim)` | Remove um intervalo (fim exclusivo) | em `Zbdef`, `delete(1, 3)` dá `Zef` |
+| `replace(ini, fim, s)` | Troca um trecho | em `hello`, `replace(0, 1, "J")` dá `Jello` |
+| `setCharAt(i, c)` | Troca um caractere | `setCharAt(0, 'Z')` |
+| `reverse()` | Inverte | `abc` vira `cba` |
+| `indexOf(s)`, `length()`, `charAt(i)` | Como na String | |
+| `setLength(0)` | Esvazia o conteúdo | |
+| `toString()` | Gera a `String` final | |
 
 ```java
-String[] frutas = {"banana", "Abacaxi", "cereja", "abacate"};
-
-Arrays.sort(frutas);
-// [Abacaxi, abacate, banana, cereja]   (o "A" maiúsculo vem antes de "abacate")
+StringBuilder sb = new StringBuilder();
+sb.append("Olá").append(' ').append(42).append(true);
+System.out.println(sb);      // Olá 42true
 ```
 
-### Ordenar de outras formas: `Comparator`
+### StringBuilder x StringBuffer x String
 
-```java
-Arrays.sort(frutas, String.CASE_INSENSITIVE_ORDER);
-// [abacate, Abacaxi, banana, cereja]    (ignora maiúsculas e minúsculas)
-
-Arrays.sort(frutas, Comparator.comparing(String::length));
-// [banana, cereja, Abacaxi, abacate]    (pelo tamanho; empates mantêm a ordem anterior)
-
-Arrays.sort(frutas, Comparator.comparing(String::length).thenComparing(Comparator.naturalOrder()));
-// [banana, cereja, Abacaxi, abacate]    (tamanho e, no empate, ordem alfabética)
-
-Arrays.sort(frutas, Comparator.reverseOrder());
-// [cereja, banana, abacate, Abacaxi]    (ordem inversa)
-```
-
-| Comparador | Efeito |
-|---|---|
-| (nenhum) | Ordem natural: maiúsculas antes de minúsculas |
-| `String.CASE_INSENSITIVE_ORDER` | Ignora a caixa |
-| `Comparator.comparing(String::length)` | Pelo tamanho |
-| `.thenComparing(...)` | Critério de desempate |
-| `Comparator.reverseOrder()` | Decrescente |
-
-### Ordenar uma lista
-
-```java
-List<String> nomes = new ArrayList<>(List.of("zebra", "árvore", "abelha", "Ônibus"));
-
-Collections.sort(nomes);                    // ordena a própria lista
-nomes.sort(Comparator.naturalOrder());      // equivalente (também aceita um Comparator)
-
-List<String> ordenada = Stream.of("c", "a", "b").sorted().toList();    // [a, b, c], sem alterar a origem
-```
-
-### Acentos: use `Collator`
-
-Na ordem natural, `"árvore"` e `"Ônibus"` vão parar depois de `"zebra"`. Para ordenar como as pessoas esperam, use o `Collator` do idioma:
-
-```java
-List<String> nomes = new ArrayList<>(List.of("zebra", "árvore", "abelha", "Ônibus"));
-
-Collections.sort(nomes);
-// [abelha, zebra, Ônibus, árvore]     (ordem natural: acentuadas no fim)
-
-nomes.sort(Collator.getInstance(Locale.forLanguageTag("pt-BR")));
-// [abelha, árvore, Ônibus, zebra]     (ordem alfabética real)
-```
-
-### Ordenar os caracteres de uma String
-
-Não existe `sort` na String, mas é possível passar por um array de `char`:
-
-```java
-char[] c = "banana".toCharArray();
-Arrays.sort(c);
-String ordenado = new String(c);       // "aaabnn"
-```
-
-Isso resolve o clássico problema do **anagrama**: duas palavras são anagramas se, ordenadas, ficam iguais.
-
-```java
-static String ordenar(String s) {
-    char[] c = s.toCharArray();
-    Arrays.sort(c);
-    return new String(c);
-}
-
-ordenar("amor").equals(ordenar("roma"));    // true
-```
-
-| Quero ordenar... | Use |
-|---|---|
-| Array de Strings | `Arrays.sort(array)` |
-| Lista de Strings | `lista.sort(...)` ou `Collections.sort(lista)` |
-| Em um stream | `.sorted()` |
-| Ignorando maiúsculas | `String.CASE_INSENSITIVE_ORDER` |
-| Com acentos em português | `Collator.getInstance(Locale.forLanguageTag("pt-BR"))` |
-| Os caracteres de uma String | `toCharArray()`, `Arrays.sort` e `new String(...)` |
-
----
-
-## Formatação: String.format, printf e formatted
-
-`String.format` monta um texto a partir de um **modelo** com marcadores (`%s`, `%d`...) e **valores**. Existem três formas equivalentes:
-
-```java
-String a = String.format("%s tem %d anos", "Ana", 30);   // "Ana tem 30 anos"
-String b = "%s tem %d anos".formatted("Ana", 30);        // idem (Java 15+)
-System.out.printf("%s tem %d anos%n", "Ana", 30);        // imprime direto, sem criar variável
-```
-
-### Os marcadores mais usados
-
-| Marcador | Tipo | Exemplo | Resultado |
+| | `String` | `StringBuilder` | `StringBuffer` |
 |---|---|---|---|
-| `%s` | Texto (qualquer objeto) | `"%s"` com `"Ana"` | `Ana` |
-| `%d` | Inteiro | `"%d"` com `42` | `42` |
-| `%f` | Decimal | `"%.2f"` com `3.14159` | `3.14` |
-| `%b` | Booleano | `"%b"` com `true` | `true` |
-| `%c` | Caractere | `"%c"` com `'A'` | `A` |
-| `%x` / `%X` | Hexadecimal | `"%x"` com `255` | `ff` / `FF` |
-| `%o` | Octal | `"%o"` com `8` | `10` |
-| `%e` | Notação científica | `"%e"` com `12345.678` | `1.234568e+04` |
-| `%n` | Quebra de linha da plataforma | | |
-| `%%` | O símbolo `%` | `"%d%%"` com `50` | `50%` |
-
-### Largura, alinhamento e preenchimento
-
-| Formato | Resultado | Significado |
-|---|---|---|
-| `%05d` com `42` | `00042` | Preenche com zeros até 5 posições |
-| `%10s` com `"Ana"` | `[       Ana]` | Largura 10, alinhado à **direita** |
-| `%-10s` com `"Ana"` | `[Ana       ]` | Alinhado à **esquerda** |
-| `%10.2f` com `3.14159` | `[      3.14]` | Largura 10, 2 casas decimais |
-| `%08.3f` com `3.14159` | `0003.142` | Zeros à esquerda, 3 casas |
-| `%+d` com `5` | `+5` | Mostra o sinal |
-| `%.3s` com `"abcdef"` | `abc` | Corta o texto em 3 caracteres |
-| `%,d` com `1234567` | `1,234,567` | Separador de milhar |
-| `%2$s %1$s` com `"mundo", "olá"` | `olá mundo` | Escolhe o argumento pela posição |
-
-Uma tabela alinhada no console:
-
-```java
-System.out.println(String.format("|%8.3f|%-8d|%08d|", 3.14159, 42, 42));
-// |   3.142|42      |00000042|
-```
-
-### O idioma (`Locale`) muda o resultado
-
-O separador decimal e o de milhar dependem do `Locale`. Sem informar, vale o **idioma padrão da máquina**: o mesmo código pode imprimir `3.14` em um computador e `3,14` em outro.
-
-```java
-Locale br = Locale.forLanguageTag("pt-BR");
-Locale us = Locale.US;
-
-String.format(us, "%.2f", 3.14159);          // "3.14"
-String.format(br, "%.2f", 3.14159);          // "3,14"
-String.format(br, "%,.2f", 1234567.891);     // "1.234.567,89"
-String.format(us, "%,d", 1234567);           // "1,234,567"
-```
-
-Para valores em reais, use também o `NumberFormat`:
-
-```java
-NumberFormat moeda = NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR"));
-moeda.format(1234.5);      // "R$ 1.234,50"   (o espaço entre R$ e o número é um espaço não separável)
-```
-
-### Erros mais comuns
-
-| Código | Exceção |
-|---|---|
-| `String.format("%d", "texto")` | `IllegalFormatConversionException: d != java.lang.String` |
-| `String.format("%s %s", "um")` | `MissingFormatArgumentException: Format specifier '%s'` |
-
-> [!TIP]
-> O `%s` aceita **qualquer tipo** (chama `toString()`) e mostra `null` quando o valor é nulo. Quando em dúvida, é o marcador mais seguro.
-
----
-
-## Expressões regulares: matches, replaceAll e split
-
-**Expressão regular** (*regex*) é uma linguagem para descrever **padrões de texto**. Os métodos `matches`, `replaceAll`, `replaceFirst` e `split` da String aceitam regex.
-
-### `matches`
-
-Verifica se a **String inteira** obedece ao padrão (não procura um pedaço):
-
-```java
-"12345".matches("\\d+");              // true   (só dígitos)
-"abc123".matches("\\d+");             // false  (a String inteira precisa casar)
-"abc123".matches(".*\\d+.*");         // true   (".*" nas pontas permite "contém dígitos")
-"JAVA".matches("(?i)java");           // true   ((?i) ignora a caixa)
-```
-
-### Peças do regex
-
-| Símbolo | Significado | Exemplo |
-|---|---|---|
-| `\d` / `\D` | Dígito / não dígito | `\d+` casa com `2026` |
-| `\w` / `\W` | Letra, dígito ou `_` / o oposto | `\w+` casa com `ana_1` |
-| `\s` / `\S` | Espaço em branco / o oposto | `\s+` casa com `"   "` |
-| `.` | Qualquer caractere | `a.c` casa com `abc` |
-| `[abc]` | Um dos caracteres | `[aeiou]` casa com uma vogal |
-| `[^abc]` | Qualquer um **menos** esses | `[^0-9]` casa com não dígitos |
-| `[a-z]` | Intervalo | `[A-Za-z]` |
-| `*` | Zero ou mais | `ab*` |
-| `+` | Um ou mais | `\d+` |
-| `?` | Zero ou um | `colou?r` |
-| `{n}` / `{n,m}` | Exatamente n / de n a m | `\d{3}` |
-| `\|` | Ou | `sim\|não` |
-| `( )` | Grupo | `(\d{2})/(\d{2})` |
-| `^` / `$` | Início / fim do texto | |
-| `\b` | Limite de palavra | `\bJava\b` |
-| `(?i)` | Ignorar maiúsculas e minúsculas | `(?i)java` |
+| Mutável | Não | Sim | Sim |
+| Seguro entre threads | Sim (imutável) | **Não** | Sim (métodos `synchronized`) |
+| Velocidade ao montar texto | Lenta | **Rápida** | Mais lenta que o `StringBuilder` |
+| Uso típico | Valores de texto em geral | Montagem de texto em uma só thread | Código antigo ou compartilhado entre threads |
 
 > [!NOTE]
-> Na String Java a barra invertida precisa ser **dobrada**: o regex `\d` é escrito `"\\d"`. E, para casar um caractere especial literal (como `.`), são necessárias duas barras: `"\\."`.
+> Na prática, use `StringBuilder`. O `StringBuffer` é de uma época anterior e raramente é a melhor opção hoje.
 
-### Padrões prontos
-
-| Objetivo | Regex | Exemplo que casa |
-|---|---|---|
-| Só dígitos | `\d+` | `12345` |
-| CEP | `\d{5}-\d{3}` | `95800-000` |
-| CPF formatado | `\d{3}\.\d{3}\.\d{3}-\d{2}` | `123.456.789-01` |
-| Só letras (com acento) e espaço | `[A-Za-zÀ-ÿ ]+` | `Ana` |
-| E-mail simples | `[\w.+-]+@[\w-]+\.[\w.-]+` | `ana@exemplo.com` |
+`StringJoiner` é uma alternativa para juntar itens com separador, prefixo e sufixo:
 
 ```java
-"ana@exemplo.com".matches("[\\w.+-]+@[\\w-]+\\.[\\w.-]+");    // true
-"ana@".matches("[\\w.+-]+@[\\w-]+\\.[\\w.-]+");                // false
+StringJoiner sj = new StringJoiner(", ", "[", "]");
+sj.add("x").add("y");
+System.out.println(sj);      // [x, y]
 ```
+
+---
+
+## Nulo, vazio e em branco
+
+Três situações diferentes, que muitas vezes são tratadas como se fossem uma só:
+
+| Valor | `null` | `""` (vazia) | `"   "` (em branco) |
+|---|---|---|---|
+| Existe um objeto? | Não | Sim | Sim |
+| `length()` | `NullPointerException` | `0` | `3` |
+| `isEmpty()` | `NullPointerException` | `true` | `false` |
+| `isBlank()` | `NullPointerException` | `true` | `true` |
+
+```java
+String texto = null;
+texto.length();                        // NullPointerException
+```
+
+### Verificação segura
+
+```java
+// "não tem conteúdo útil": null, vazia ou só espaços
+if (texto == null || texto.isBlank()) {
+    // tratar como ausente
+}
+```
+
+| Técnica | Exemplo | Resultado |
+|---|---|---|
+| Literal na frente | `"admin".equals(usuario)` | `false` se for `null` |
+| `Objects.toString` | `Objects.toString(texto, "")` | `""` se for `null` |
+| `Objects.requireNonNullElse` | `Objects.requireNonNullElse(texto, "padrão")` | `"padrão"` se for `null` |
+| `Objects.equals` | `Objects.equals(a, b)` | Compara com segurança, mesmo com `null` |
+
+---
+
+## Caracteres especiais e escapes
+
+Dentro de uma String, a barra invertida (`\`) começa uma **sequência de escape**:
+
+| Escape | Significado |
+|---|---|
+| `\n` | Nova linha |
+| `\t` | Tabulação |
+| `\r` | Retorno de carro |
+| `\"` | Aspas duplas |
+| `\'` | Aspas simples |
+| `\\` | Uma barra invertida |
+| `\uXXXX` | Caractere Unicode pelo código (`\u00e9` é "é") |
+
+```java
+String s1 = "Ele disse: \"Olá\"";          // Ele disse: "Olá"
+String s2 = "C:\\Users\\gabriel";          // C:\Users\gabriel
+String s3 = "Linha 1\nLinha 2";            // duas linhas
+String s4 = "Nome\tIdade";                 // com tabulação
+```
+
+> [!NOTE]
+> Em **expressões regulares** a barra precisa ser escrita duas vezes: o regex `\d` vira `"\\d"` na String. Veja a seção de regex no guia de [métodos](metodos-string.md#expressões-regulares-matches-replaceall-e-split).
+
+---
+
+## Text blocks
+
+Desde o Java 15, textos com **várias linhas** podem ser escritos como *text blocks*, delimitados por três aspas duplas, sem precisar de `\n` e de `+`:
+
+```java
+String mensagem = """
+        Olá, %s!
+          Seu pedido #%d foi confirmado.
+        Total: R$ %.2f
+        """.formatted("Ana", 15, 99.9);
+```
+
+Resultado:
+
+```text
+Olá, Ana!
+  Seu pedido #15 foi confirmado.
+Total: R$ 99.90
+```
+
+| Regra | Detalhe |
+|---|---|
+| Abertura | `"""` seguido de **quebra de linha** (o texto começa na linha de baixo) |
+| Indentação | O compilador remove a indentação em comum; a posição do `"""` de fechamento também conta |
+| Espaços no fim da linha | São removidos automaticamente |
+| Aspas duplas dentro | Podem ser escritas diretamente (só `"""` precisa de escape) |
+| `\` no fim da linha | Junta a linha seguinte, sem quebra |
+| `\s` | Mantém um espaço no fim da linha |
+| Fechamento na mesma linha do texto | Não adiciona a quebra de linha final |
+
+```java
+String json = """
+        {"nome": "Ana", "idade": 30}\
+        """;
+// uma linha só, sem \n no fim: {"nome": "Ana", "idade": 30}
+```
+
+Os text blocks são ideais para **JSON, SQL, HTML e mensagens**:
+
+```java
+String sql = """
+        SELECT id, nome
+          FROM produtos
+         WHERE categoria = ?
+         ORDER BY nome
+        """;
+```
+
+> [!NOTE]
+> No exemplo da mensagem, `99.90` usa **ponto** porque o `formatted` segue o idioma padrão da máquina. Em um sistema configurado em português do Brasil sairia `99,90`. Veja a seção de formatação no guia de [métodos](metodos-string.md#formatação-stringformat-printf-e-formatted).
+
+---
+
+## Convertendo de e para String
+
+### De String para número
+
+| Conversão | Código | Observação |
+|---|---|---|
+| Para `int` | `Integer.parseInt("42")` | Devolve o primitivo |
+| Para `Integer` | `Integer.valueOf("7")` | Devolve o objeto |
+| Para `long` | `Long.parseLong("9999999999")` | |
+| Para `double` | `Double.parseDouble("3.14")` | Usa **ponto**; `"3,14"` falha |
+| Para `boolean` | `Boolean.parseBoolean("TRUE")` | `true` (ignora maiúsculas); qualquer outro texto, como `"sim"`, dá `false` |
+| Com outra base | `Integer.parseInt("ff", 16)` | Resulta em `255` |
+
+```java
+int idade = Integer.parseInt("30");            // 30
+double preco = Double.parseDouble("19.90");    // 19.9
+```
+
+Se o texto não for um número válido, lança `NumberFormatException`:
+
+| Entrada | Mensagem |
+|---|---|
+| `Integer.parseInt("abc")` | `For input string: "abc"` |
+| `Integer.parseInt("")` | `For input string: ""` |
+| `Integer.parseInt(" 42")` | `For input string: " 42"` (o espaço é inválido) |
+| `Integer.parseInt("9999999999")` | `For input string: "9999999999"` (estoura o `int`) |
+| `Double.parseDouble("3,14")` | `For input string: "3,14"` |
+
+```java
+static Integer lerInteiro(String texto) {
+    try {
+        return Integer.parseInt(texto.strip());     // strip() resolve espaços nas pontas
+    } catch (NumberFormatException e) {
+        return null;                                // ou um valor padrão
+    }
+}
+```
+
+### De número e outros tipos para String
+
+| Conversão | Código |
+|---|---|
+| `String.valueOf(...)` | `String.valueOf(10)` dá `"10"`; `String.valueOf(true)` dá `"true"` |
+| `Integer.toString(...)` | `Integer.toString(255, 2)` dá `"11111111"` (base 2) |
+| Binário e hexadecimal | `Integer.toBinaryString(10)` dá `"1010"`; `Integer.toHexString(255)` dá `"ff"` |
+| Concatenação | `"" + 10` dá `"10"` (funciona, mas é menos claro) |
+| `char[]` para String | `new String(chars)` ou `String.valueOf(chars)` |
+| String para `char[]` | `texto.toCharArray()` |
+| Lista e array para texto | `String.join(", ", lista)`, `Arrays.toString(array)` |
 
 > [!WARNING]
-> O regex de e-mail acima é uma verificação **simples**, boa para pegar erros de digitação. Não cobre todas as regras do padrão real de e-mail. Em projetos Spring, prefira `@Email` do Bean Validation.
-
-### `Pattern` e `Matcher`: quando `matches` não basta
-
-Para **procurar** trechos dentro do texto, extrair grupos ou contar ocorrências, use `Pattern` e `Matcher`. Compile o padrão **uma vez** e reutilize.
-
-```java
-Matcher m = Pattern.compile("(\\d{2})/(\\d{2})/(\\d{4})").matcher("Hoje é 17/12/2026.");
-
-if (m.find()) {                       // procura a primeira ocorrência
-    m.group();                        // "17/12/2026"  (o trecho todo)
-    m.group(1);                       // "17"   (primeiro grupo)
-    m.group(2);                       // "12"
-    m.group(3);                       // "2026"
-    m.start();                        // 7      (posição onde começa)
-}
-```
-
-Grupos nomeados, todas as ocorrências e substituição com função:
-
-```java
-Matcher n = Pattern.compile("(?<dia>\\d{2})/(?<mes>\\d{2})").matcher("17/12");
-if (n.matches()) {
-    n.group("dia") + "-" + n.group("mes");        // "17-12"
-}
-
-Pattern.compile("\\d+").matcher("a1b22c333").results().map(MatchResult::group).toList();
-// [1, 22, 333]
-
-Pattern.compile("\\d+").matcher("a1b22c333").replaceAll(r -> "<" + r.group() + ">");
-// "a<1>b<22>c<333>"
-
-Pattern.compile("java", Pattern.CASE_INSENSITIVE).matcher("Aprendo JAVA").find();   // true
-"Aprendo JAVA".matches("java");                                                       // false (matches exige o texto inteiro)
-```
-
-| Método | Pergunta que responde |
-|---|---|
-| `String.matches(regex)` | A String **inteira** segue o padrão? |
-| `Matcher.matches()` | O mesmo, com acesso aos grupos |
-| `Matcher.find()` | Existe o padrão **em algum ponto**? (pode chamar de novo para a próxima ocorrência) |
-| `Matcher.group(n)` | Qual texto o grupo `n` capturou? |
-| `Matcher.results()` | Todas as ocorrências, como stream |
+> Chamar `toString()` direto em um `char[]` ou em um array **não** mostra o conteúdo: devolve algo como `[C@1b6d3586`. Use `String.valueOf(chars)` para `char[]` e `Arrays.toString(array)` para os demais.
 
 ---
 
-## Outros métodos úteis
+## Strings em projetos Spring
 
-| Método | O que faz | Exemplo | Resultado |
-|---|---|---|---|
-| `lines()` | Divide em linhas (stream) | `"a\nb\r\nc".lines().toList()` | `[a, b, c]` |
-| `chars()` | Stream de códigos dos caracteres | `"banana".chars().filter(c -> c == 'a').count()` | `3` |
-| `chars().distinct()` | Caracteres diferentes | `"banana".chars().distinct().count()` | `3` |
-| `codePoints()` | Stream de caracteres Unicode reais | `"Olá 𝄞".codePoints().count()` | `5` |
-| `transform(f)` | Aplica uma função à String | `"abc".transform(String::toUpperCase)` | `"ABC"` |
-| `indent(n)` | Adiciona ou remove indentação | `"a\nb".indent(2)` | `"  a\n  b\n"` |
-| `stripIndent()` | Remove a indentação comum | `"   a\n   b".stripIndent()` | `"a\nb"` |
-| `hashCode()` | Código de hash | `"abc".hashCode()` | `96354` |
-| `intern()` | Devolve a versão do String Pool | `new String("x").intern() == "x"` | `true` |
-| `copyValueOf(char[])` | Como `valueOf(char[])` | `String.copyValueOf(new char[]{'x','y'})` | `"xy"` |
-| `isEmpty()`, `isBlank()` | Vazia ou em branco | | |
+Em APIs Spring, as Strings aparecem nos DTOs, nos parâmetros e nas validações. As anotações do Bean Validation lidam com os três casos da seção [Nulo, vazio e em branco](#nulo-vazio-e-em-branco):
 
-Contar ocorrências de um caractere ou de um trecho:
+| Anotação | `null` | `""` | `"   "` | `"Ana"` |
+|---|---|---|---|---|
+| `@NotNull` | Rejeita | Aceita | Aceita | Aceita |
+| `@NotEmpty` | Rejeita | Rejeita | Aceita | Aceita |
+| `@NotBlank` | Rejeita | Rejeita | Rejeita | Aceita |
 
 ```java
-"banana".chars().filter(c -> c == 'a').count();                          // 3
+public record UsuarioRequest(
+        @NotBlank(message = "Nome é obrigatório")
+        @Size(min = 2, max = 100)
+        String nome,
 
-String texto = "banana";
-(texto.length() - texto.replace("an", "").length()) / "an".length();     // 2   (quantas vezes "an" aparece)
+        @NotBlank @Email
+        String email,
+
+        @Pattern(regexp = "\\d{11}", message = "CPF deve ter 11 dígitos")
+        String cpf) { }
 ```
 
-### A classe `Character` ajuda a testar cada caractere
+Para campos de texto obrigatório, **`@NotBlank` é quase sempre a escolha certa**. Veja o guia de Validation deste repositório.
 
-| Método | Exemplo | Resultado |
-|---|---|---|
-| `Character.isDigit(c)` | `Character.isDigit('7')` | `true` |
-| `Character.isLetter(c)` | `Character.isLetter('ç')` | `true` |
-| `Character.isLetterOrDigit(c)` | `Character.isLetterOrDigit('_')` | `false` |
-| `Character.isUpperCase(c)` | `Character.isUpperCase('A')` | `true` |
-| `Character.toUpperCase(c)` | `Character.toUpperCase('a')` | `'A'` |
-| `Character.getNumericValue(c)` | `Character.getNumericValue('7')` | `7` |
-| Dígito para número | `'7' - '0'` | `7` |
-
-```java
-"123".chars().allMatch(Character::isDigit);     // true: só dígitos
-"".chars().allMatch(Character::isDigit);        // true (!): em texto vazio, allMatch é sempre verdadeiro
-```
-
----
-
-## Tabela-resumo
-
-| Método | Devolve | Exemplo | Resultado |
-|---|---|---|---|
-| `length()` | `int` | `"Java".length()` | `4` |
-| `charAt(i)` | `char` | `"Java".charAt(1)` | `'a'` |
-| `isEmpty()` | `boolean` | `"".isEmpty()` | `true` |
-| `isBlank()` | `boolean` | `"  ".isBlank()` | `true` |
-| `equals(s)` | `boolean` | `"a".equals("A")` | `false` |
-| `equalsIgnoreCase(s)` | `boolean` | `"a".equalsIgnoreCase("A")` | `true` |
-| `compareTo(s)` | `int` | `"a".compareTo("b")` | `-1` |
-| `contains(s)` | `boolean` | `"Spring".contains("ring")` | `true` |
-| `startsWith(s)` | `boolean` | `"Spring".startsWith("Sp")` | `true` |
-| `endsWith(s)` | `boolean` | `"a.pdf".endsWith(".pdf")` | `true` |
-| `indexOf(s)` | `int` | `"banana".indexOf("na")` | `2` |
-| `lastIndexOf(s)` | `int` | `"banana".lastIndexOf('a')` | `5` |
-| `substring(i, f)` | `String` | `"Spring".substring(0, 3)` | `"Spr"` |
-| `split(regex)` | `String[]` | `"a,b".split(",")` | `[a, b]` |
-| `replace(a, b)` | `String` | `"a-b".replace("-", "+")` | `"a+b"` |
-| `replaceAll(re, b)` | `String` | `"a1b2".replaceAll("\\d", "")` | `"ab"` |
-| `trim()` / `strip()` | `String` | `"  x ".strip()` | `"x"` |
-| `toLowerCase()` | `String` | `"ABC".toLowerCase(Locale.ROOT)` | `"abc"` |
-| `toUpperCase()` | `String` | `"abc".toUpperCase(Locale.ROOT)` | `"ABC"` |
-| `repeat(n)` | `String` | `"ab".repeat(2)` | `"abab"` |
-| `matches(regex)` | `boolean` | `"123".matches("\\d+")` | `true` |
-| `toCharArray()` | `char[]` | `"ab".toCharArray()` | `[a, b]` |
-| `String.valueOf(x)` | `String` | `String.valueOf(10)` | `"10"` |
-| `String.format(f, ...)` | `String` | `String.format("%05d", 42)` | `"00042"` |
-| `String.join(s, ...)` | `String` | `String.join("-", "a", "b")` | `"a-b"` |
+O Spring também traz `org.springframework.util.StringUtils`, com `hasText(texto)`: devolve `true` só se o texto não for `null`, nem vazio, nem composto só de espaços. É o equivalente a `texto != null && !texto.isBlank()`.
 
 ---
 
 ## Exemplo completo explicado
 
-Uma classe utilitária de texto com tarefas comuns: gerar **slug** para URL, **mascarar** dados, **capitalizar** nomes, detectar **palíndromo**, contar palavras e **truncar** texto.
+Normalizar os dados de um formulário de cadastro: nome, e-mail e telefone chegam "sujos" (espaços extras, maiúsculas erradas, pontuação) e precisam ser padronizados.
 
 ```java
-import java.text.Normalizer;
 import java.util.*;
 import java.util.stream.Collectors;
 
-public final class TextoUtils {
+public class FormularioCadastro {
 
     private static final Set<String> LIGACOES = Set.of("da", "de", "do", "das", "dos", "e");
 
-    private TextoUtils() { }
-
-    /** "Programação Orientada a Objetos!" -> "programacao-orientada-a-objetos" */
-    public static String slug(String texto) {
-        String semAcento = Normalizer.normalize(texto, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "");                     // remove os acentos
-        return semAcento.toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]+", "-")                  // tudo que não é letra/dígito vira "-"
-                .replaceAll("^-+|-+$", "");                     // tira "-" do começo e do fim
-    }
-
-    /** "gabriel@exemplo.com" -> "g*****l@exemplo.com" */
-    public static String mascararEmail(String email) {
-        int arroba = email.indexOf('@');
-        String usuario = email.substring(0, arroba);
-        String dominio = email.substring(arroba);
-        if (usuario.length() <= 2) {
-            return "*".repeat(usuario.length()) + dominio;
+    static String normalizarNome(String nome) {
+        if (nome == null || nome.isBlank()) {
+            throw new IllegalArgumentException("Nome é obrigatório");
         }
-        return usuario.charAt(0)
-                + "*".repeat(usuario.length() - 2)
-                + usuario.charAt(usuario.length() - 1)
-                + dominio;
-    }
-
-    /** "12345678901" -> "123.***.***-01" */
-    public static String mascararCpf(String cpf) {
-        return cpf.replaceAll("(\\d{3})(\\d{3})(\\d{3})(\\d{2})", "$1.***.***-$4");
-    }
-
-    /** "maria da SILVA e souza" -> "Maria da Silva e Souza" */
-    public static String titulo(String texto) {
-        return Arrays.stream(texto.strip().toLowerCase().split("\\s+"))
+        return Arrays.stream(nome.strip().toLowerCase().split("\\s+"))
                 .map(p -> LIGACOES.contains(p) ? p : p.substring(0, 1).toUpperCase() + p.substring(1))
                 .collect(Collectors.joining(" "));
     }
 
-    public static boolean ehPalindromo(String texto) {
-        String limpo = Normalizer.normalize(texto, Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase(Locale.ROOT)
-                .replaceAll("[^a-z0-9]", "");
-        return new StringBuilder(limpo).reverse().toString().equals(limpo);
-    }
-
-    public static int contarPalavras(String texto) {
-        String limpo = texto.strip();
-        return limpo.isEmpty() ? 0 : limpo.split("\\s+").length;
-    }
-
-    public static String truncar(String texto, int maximo) {
-        if (texto.length() <= maximo) {
-            return texto;
+    static String normalizarEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new IllegalArgumentException("E-mail é obrigatório");
         }
-        return texto.substring(0, maximo - 3).stripTrailing() + "...";
-    }
-
-    public static boolean saoAnagramas(String a, String b) {
-        return ordenar(a).equals(ordenar(b));
-    }
-
-    private static String ordenar(String s) {
-        char[] c = s.toCharArray();
-        Arrays.sort(c);
-        return new String(c);
-    }
-
-    public static Map<Character, Integer> frequencia(String texto) {
-        Map<Character, Integer> mapa = new TreeMap<>();
-        for (char c : texto.toCharArray()) {
-            mapa.merge(c, 1, Integer::sum);
+        String limpo = email.strip().toLowerCase(Locale.ROOT);
+        if (!limpo.matches("[\\w.+-]+@[\\w-]+\\.[\\w.-]+")) {
+            throw new IllegalArgumentException("E-mail inválido: " + limpo);
         }
-        return mapa;
+        return limpo;
+    }
+
+    static String normalizarTelefone(String telefone) {
+        String digitos = telefone == null ? "" : telefone.replaceAll("\\D", "");
+        return switch (digitos.length()) {
+            case 11 -> digitos.replaceAll("(\\d{2})(\\d{5})(\\d{4})", "($1) $2-$3");
+            case 10 -> digitos.replaceAll("(\\d{2})(\\d{4})(\\d{4})", "($1) $2-$3");
+            default -> throw new IllegalArgumentException("Telefone inválido: " + telefone);
+        };
+    }
+
+    static String mensagemBoasVindas(String nome, String email, String telefone) {
+        int espaco = nome.indexOf(' ');
+        String primeiroNome = espaco == -1 ? nome : nome.substring(0, espaco);
+        return """
+                Olá, %s!
+                Seu cadastro foi recebido com sucesso.
+                  E-mail: %s
+                  Telefone: %s
+                """.formatted(primeiroNome, email, telefone);
+    }
+
+    public static void main(String[] args) {
+        String nome = normalizarNome("   maria   DA  silva ");
+        String email = normalizarEmail("  Maria.Silva@Exemplo.COM ");
+        String tel = normalizarTelefone("(51) 99999-1234");
+
+        System.out.print(mensagemBoasVindas(nome, email, tel));
     }
 }
 ```
 
-Resultados:
+Saída:
 
-| Chamada | Resultado |
-|---|---|
-| `slug("Programação Orientada a Objetos!")` | `programacao-orientada-a-objetos` |
-| `slug("  Olá,   Mundo -- Java 21  ")` | `ola-mundo-java-21` |
-| `mascararEmail("gabriel@exemplo.com")` | `g*****l@exemplo.com` |
-| `mascararEmail("jo@x.com")` | `**@x.com` |
-| `mascararCpf("12345678901")` | `123.***.***-01` |
-| `titulo("maria da SILVA e souza")` | `Maria da Silva e Souza` |
-| `ehPalindromo("Socorram-me, subi no ônibus em Marrocos")` | `true` |
-| `ehPalindromo("Java")` | `false` |
-| `contarPalavras("  Java é   legal  ")` | `3` |
-| `contarPalavras("   ")` | `0` |
-| `truncar("Spring Boot com Redis é rápido", 15)` | `Spring Boot...` |
-| `saoAnagramas("amor", "roma")` | `true` |
-| `frequencia("banana")` | `{a=3, b=1, n=2}` |
+```text
+Olá, Maria!
+Seu cadastro foi recebido com sucesso.
+  E-mail: maria.silva@exemplo.com
+  Telefone: (51) 99999-1234
+```
 
 ### Explicação
 
 | Trecho | O que acontece |
 |---|---|
-| `Normalizer.normalize(texto, NFD)` | Separa cada letra acentuada em **letra + acento** (`ã` vira `a` e `~`) |
-| `replaceAll("\\p{M}", "")` | Remove as marcas de acento (a categoria Unicode `M`), restando só as letras |
-| `toLowerCase(Locale.ROOT)` | Minúsculas independentes do idioma da máquina |
-| `replaceAll("[^a-z0-9]+", "-")` | Qualquer sequência que não seja letra ou dígito vira um único hífen |
-| `replaceAll("^-+\|-+$", "")` | `^` e `$` ancoram o começo e o fim: remove hífens sobrando nas pontas |
-| `email.indexOf('@')` e `substring` | Separa o usuário do domínio |
-| `"*".repeat(n)` | Gera os asteriscos da máscara com o tamanho certo |
-| `usuario.length() <= 2` | Evita mascarar de menos: nomes curtos ficam totalmente ocultos |
-| `$1.***.***-$4` | Reaproveita os grupos 1 e 4 do regex e troca os do meio por `***` |
-| `split("\\s+")` com `LIGACOES` | Quebra em palavras e mantém "da", "de", "e" em minúsculas |
-| `new StringBuilder(limpo).reverse()` | Inverte o texto para comparar com o original (palíndromo) |
-| `texto.strip()` com `isEmpty()` | Evita que `"   ".split(...)` conte uma "palavra" vazia |
-| `substring(0, maximo - 3)` e `stripTrailing()` | Corta deixando espaço para as reticências e remove espaço no fim do corte |
-| `toCharArray()`, `Arrays.sort`, `new String` | Ordena as letras: `amor` e `roma` viram `amor` |
-| `mapa.merge(c, 1, Integer::sum)` | Conta cada caractere: soma 1 ou cria com 1 |
+| `nome == null \|\| nome.isBlank()` | Rejeita `null`, vazio e só espaços **antes** de usar a String (evita `NullPointerException`) |
+| `nome.strip().toLowerCase()` | Cada chamada **devolve uma nova String**, e o resultado é encadeado |
+| `split("\\s+")` | Quebra por qualquer sequência de espaços, e `"maria   DA  silva"` vira três palavras |
+| `LIGACOES.contains(p)` | Palavras como "da" e "de" ficam em minúsculas: `maria da silva` vira `Maria da Silva` |
+| `p.substring(0, 1).toUpperCase() + p.substring(1)` | Primeira letra maiúscula, resto como está |
+| `Collectors.joining(" ")` | Junta as palavras de volta com um espaço |
+| `toLowerCase(Locale.ROOT)` | Minúsculas independentes do idioma da máquina (veja o guia de [métodos](metodos-string.md#tolowercase-e-touppercase)) |
+| `matches("[\\w.+-]+@...")` | Valida o formato do e-mail com regex (a String **inteira** precisa casar) |
+| `replaceAll("\\D", "")` | Remove tudo que não for dígito: `(51) 99999-1234` vira `51999991234` |
+| `switch` pelo `length()` | 11 dígitos é celular, 10 é fixo, e o resto é inválido |
+| `"($1) $2-$3"` | Reaproveita os grupos do regex para reformatar o número |
+| `"""..."""` com `formatted` | Mensagem de várias linhas com os valores inseridos |
 
 ---
 
@@ -1020,70 +654,57 @@ Resultados:
 
 | Problema | Causa | Solução |
 |---|---|---|
-| O método "não faz nada" | O resultado não foi guardado (Strings são imutáveis) | `texto = texto.strip();` |
-| `StringIndexOutOfBoundsException` | `charAt` ou `substring` com índice fora de `0..length()` | Conferir `length()` antes |
-| `split(".")` devolve array vazio | `.` é regex ("qualquer caractere") | `split("\\.")` ou `Pattern.quote(".")` |
-| `split("\|")` quebra em cada letra | `\|` é "ou" em regex | `split("\\\|")` |
-| `split` perde campos vazios no final | Comportamento padrão (limite 0) | `split(",", -1)` |
-| `replaceAll(".", "-")` troca tudo | `.` é regex | Usar `replace(".", "-")` |
-| `replaceAll` com `$` na troca falha | `$` referencia grupos | `Matcher.quoteReplacement(...)` |
-| `matches` dá `false` com o texto "contendo" o padrão | `matches` exige que a String **inteira** case | Usar `.*padrao.*` ou `Matcher.find()` |
-| `trim()` não remove um espaço | Espaço Unicode ou não separável (`\u00a0`) | `strip()` e `replace('\u00a0', ' ')` |
-| `toLowerCase()` se comporta diferente em outro computador | Depende do `Locale` padrão | `toLowerCase(Locale.ROOT)` |
-| `String.format` imprime `3,14` em um lugar e `3.14` em outro | `Locale` padrão da máquina | Passar o `Locale` explicitamente |
-| `String.format("%d", "texto")` falha | Marcador incompatível com o tipo | Conferir `%s`, `%d`, `%f` com os valores |
-| `Arrays.sort` põe "Zebra" antes de "abelha" | Maiúsculas vêm antes na ordem natural | `String.CASE_INSENSITIVE_ORDER` |
-| Palavras acentuadas no fim da lista ordenada | A ordem natural usa o código Unicode | `Collator` do idioma |
-| `array.equals(outro)` dá `false` | Compara referências | `Arrays.equals(a, b)` |
-| Imprimir um array mostra `[Ljava.lang.String;@...` | `toString` de array não mostra o conteúdo | `Arrays.toString(array)` |
-| `new String[3]` tem elementos `null` | Elementos de objeto começam `null` | `Arrays.fill(array, "")` |
-| `String.valueOf(null)` não compila ou dá `NullPointerException` | Escolhe a versão `char[]` | `String.valueOf((Object) null)` ou `Objects.toString` |
-| `"".chars().allMatch(...)` dá `true` | `allMatch` em coleção vazia é verdadeiro | Checar `!texto.isEmpty()` |
-| `NullPointerException` em qualquer método | A String é `null` | Checar `null` antes ou usar `"literal".equals(x)` |
+| `texto.trim()` "não faz nada" | O resultado não foi guardado: Strings são imutáveis | `texto = texto.trim();` |
+| `if (a == b)` dá `false` com textos iguais | `==` compara a referência, não o conteúdo | Usar `a.equals(b)` |
+| `NullPointerException` ao comparar | `variavel.equals("x")` com variável `null` | `"x".equals(variavel)` |
+| `NumberFormatException` | Texto com espaço, vírgula, vazio ou letras | `strip()` antes, trocar `,` por `.` e tratar a exceção |
+| `'a' + 'b'` dá `195` | Dois `char` somados viram `int` | Começar com texto: `"" + 'a' + 'b'` |
+| `1 + 2 + "a"` dá `"3a"` | A soma acontece antes da concatenação | Usar parênteses ou começar com texto |
+| Programa lento ao montar texto grande | `+=` dentro de laço cria milhares de objetos | `StringBuilder` |
+| Acentos viram `Ã©`, `Ã§` | Charset errado na leitura ou gravação | Informar `StandardCharsets.UTF_8` |
+| Textos "iguais" que `equals` diz serem diferentes | Acento composto x decomposto | `Normalizer.normalize(..., NFC)` |
+| `"".chars().allMatch(Character::isDigit)` dá `true` | `allMatch` em coleção vazia é verdadeiro | Checar também `!texto.isEmpty()` |
+| `length()` diferente do número de "letras" | Emojis e símbolos ocupam duas unidades `char` | `codePointCount` |
+| `texto.toString()` em `char[]` mostra `[C@...` | `toString` de array não mostra o conteúdo | `String.valueOf(chars)` ou `Arrays.toString` |
+| Senha guardada em `String` fica na memória | Strings imutáveis não podem ser apagadas | Em código sensível, usar `char[]` e zerar depois do uso |
 
 ---
 
 ## Boas práticas
 
-- [x] Guardar sempre o retorno dos métodos (Strings são imutáveis)
-- [x] Comparar conteúdo com `equals` e colocar o literal na frente
-- [x] Verificar `null` e `isBlank()` antes de usar o texto
-- [x] Preferir `strip()` a `trim()` em projetos novos
-- [x] Usar `toLowerCase(Locale.ROOT)` e `toUpperCase(Locale.ROOT)` em comparações técnicas
-- [x] Usar `replace` para texto literal e `replaceAll` só quando precisar de regex
-- [x] Escapar caracteres especiais no `split` (`"\\."`, `"\\|"`) ou usar `Pattern.quote`
-- [x] Usar `split(sep, -1)` quando campos vazios no final importam (CSV)
-- [x] Compilar `Pattern` uma vez e reutilizar em laços, em vez de chamar `matches` milhares de vezes
-- [x] Informar o `Locale` em `format`, `toLowerCase` e ordenação de textos para pessoas
-- [x] Usar `Collator` para ordenar texto com acentos
+- [x] Guardar o resultado dos métodos: `texto = texto.strip();`
+- [x] Comparar conteúdo com `equals`, nunca com `==`
+- [x] Colocar o literal na frente: `"admin".equals(usuario)`
+- [x] Tratar `null`, vazio e em branco **antes** de usar a String (`isBlank`)
+- [x] Preferir literais a `new String(...)`
 - [x] Usar `StringBuilder` para montar texto em laços
-- [x] Normalizar (`Normalizer`) antes de comparar textos de fontes diferentes
-- [x] Validar e-mail e CPF com Bean Validation (`@Email`, `@Pattern`) em APIs Spring
-- [x] Nunca montar SQL concatenando texto de usuário: usar parâmetros
+- [x] Usar `String.join` ou `Collectors.joining` para juntar coleções
+- [x] Usar text blocks para JSON, SQL e mensagens de várias linhas
+- [x] Informar sempre o charset (`StandardCharsets.UTF_8`) ao converter para bytes
+- [x] Usar `Locale.ROOT` em comparações técnicas e `Locale` explícito em textos para pessoas
+- [x] Tratar `NumberFormatException` ao converter texto de usuário em número
+- [x] Em DTOs Spring, usar `@NotBlank` para textos obrigatórios
+- [x] Não construir SQL concatenando texto de usuário: usar parâmetros (`?`) e `PreparedStatement` ou JPA
+- [x] Não registrar em log textos sensíveis (senhas, tokens)
 
 <details>
 <summary>Exemplo do que <b>não</b> fazer</summary>
 
 ```java
-String entrada = "  Ana.Silva  ";
+String entrada = lerDoUsuario();
 
-entrada.trim();                                   // resultado perdido
-entrada.toLowerCase();                            // resultado perdido
-if (entrada == "ana.silva") { ... }               // compara referência
+entrada.trim();                                    // resultado perdido
+if (entrada == "sim") { ... }                      // compara referência
+if (entrada.equals("sim")) { ... }                 // NullPointerException se entrada for null
 
-String[] partes = entrada.split(".");             // array vazio: "." é regex
-String limpo = entrada.replaceAll(".", "");       // apaga TUDO
-
-for (int i = 0; i <= entrada.length(); i++) {     // <= causa StringIndexOutOfBoundsException
-    char c = entrada.charAt(i);
+String relatorio = "";
+for (Pedido p : pedidos) {
+    relatorio += p.getId() + ";";                  // milhares de Strings temporárias
 }
 
-String saida = "";
-for (String p : partes) {
-    saida += p + ",";                             // milhares de Strings temporárias
-}
+String sql = "SELECT * FROM usuarios WHERE nome = '" + entrada + "'";   // risco de SQL Injection
 
-String.format("%d", "10");                        // IllegalFormatConversionException
+int idade = Integer.parseInt(entrada);             // NumberFormatException sem tratamento
 ```
 
 </details>
@@ -1091,10 +712,9 @@ String.format("%d", "10");                        // IllegalFormatConversionExce
 ## Referências
 
 - [Javadoc: classe `java.lang.String`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/String.html)
-- [Javadoc: sintaxe de `java.util.Formatter` (`String.format`)](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/Formatter.html)
-- [Javadoc: `java.util.regex.Pattern` (sintaxe das expressões regulares)](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/regex/Pattern.html)
-- [Javadoc: `java.text.Collator`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/Collator.html)
-- [Javadoc: `java.text.Normalizer`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/text/Normalizer.html)
+- [Javadoc: `StringBuilder`](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/lang/StringBuilder.html)
+- [Java Language Specification: literais e text blocks](https://docs.oracle.com/javase/specs/jls/se21/html/jls-3.html#jls-3.10.6)
+- [JEP 378: Text Blocks](https://openjdk.org/jeps/378)
+- [JEP 400: UTF-8 por padrão](https://openjdk.org/jeps/400)
 - [Dev.java: tutorial de Strings](https://dev.java/learn/numbers-strings/strings/)
-- [Dev.java: expressões regulares](https://dev.java/learn/regex/)
-- [Guia anterior deste repositório: String em Java](string.md)
+- [Hibernate Validator: `@NotBlank`, `@NotEmpty` e `@NotNull`](https://docs.jboss.org/hibernate/validator/9.0/reference/en-US/html_single/)
