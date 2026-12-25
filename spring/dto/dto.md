@@ -1,4 +1,4 @@
-# 📦 DTO no Spring Boot: tudo o que você precisa saber
+#  DTO no Spring Boot: tudo o que você precisa saber
 
 ![Java](https://img.shields.io/badge/Java-17%2B-orange?logo=openjdk&logoColor=white)
 ![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.x%20%7C%204.x-6DB33F?logo=springboot&logoColor=white)
@@ -7,7 +7,7 @@
 
 Guia prático sobre **DTO (Data Transfer Object)**: o que é, por que usar, como criar, validar, mapear e organizar no seu projeto Spring Boot.
 
-## 📑 Sumário
+##  Sumário
 
 - [O que é DTO?](#o-que-é-dto)
 - [O caminho dos dados](#o-caminho-dos-dados)
@@ -643,7 +643,7 @@ Prefira **arquivos separados** quando os DTOs forem grandes, tiverem muitos camp
 > [!TIP]
 > As duas formas são válidas e podem ser misturadas. O essencial é **padronizar** no projeto: escolha um estilo e use em todas as entidades.
 
-## ✅ Validação
+##  Validação
 
 A validação do DTO usa o **Bean Validation** (Jakarta Validation). Adicione a dependência:
 
@@ -731,6 +731,9 @@ Converter entidade em DTO (e vice-versa) é o trabalho mais repetitivo. Há trê
 | **ModelMapper** | Usa reflexão **em tempo de execução** | Evite: erros só aparecem ao rodar e é mais lento |
 
 ### MapStruct
+
+> [!TIP]
+> Aprofunde no [guia de MapStruct](mapstruct.md).
 
 **Dependências** (Maven)
 
@@ -1003,7 +1006,7 @@ public record EmployeeRequest(
 
 Veja o passo a passo completo no [guia do Swagger](swagger-guia.md).
 
-## 📁 Estrutura de pastas e nomes
+##  Estrutura de pastas e nomes
 
 ```text
 com.exemplo.employee
@@ -1037,7 +1040,7 @@ com.exemplo.employee
 
 O importante é **padronizar** no projeto inteiro.
 
-## 🐞 Erros comuns
+##  Erros comuns
 
 | Erro / mau hábito | Por que é um problema | Solução |
 |---|---|---|
@@ -1052,7 +1055,7 @@ O importante é **padronizar** no projeto inteiro.
 | Mapear coleções com lazy dentro de um laço | Problema N+1 (uma consulta por item) | Use `join fetch`, `@EntityGraph` ou projeções |
 | Expor a senha ou o hash no DTO de saída | Vazamento de credencial | Nunca inclua `password` em Response |
 
-## ⭐ Boas práticas
+##  Boas práticas
 
 - [x] **Nunca** exponha entidades JPA na API
 - [x] Crie DTOs **separados** para entrada e saída
@@ -1065,7 +1068,7 @@ O importante é **padronizar** no projeto inteiro.
 - [x] Documente os DTOs com `@Schema`
 - [ ] Crie testes para os mappers e para as validações
 
-## 📚 Referências
+##  Referências
 
 - [Spring Data JPA: Projections](https://docs.spring.io/spring-data/jpa/reference/repositories/projections.html)
 - [Spring Framework: Validation](https://docs.spring.io/spring-framework/reference/core/validation/beanvalidation.html)
