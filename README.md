@@ -152,6 +152,10 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
       <td>Versionamento do banco com migrations, nomenclatura, baseline para bancos existentes e uso em produção.</td>
     </tr>
     <tr>
+      <td><a href="spring/dependencias/banco-de-dados/h2.md"><b>H2 Database</b></a></td>
+      <td>Banco em memória e em arquivo, console H2 e testes com JPA.</td>
+    </tr>
+    <tr>
       <td><a href="spring/dependencias/swagger/swagger.md"><b>Swagger e OpenAPI</b></a></td>
       <td>Documentação com springdoc, schemas, DTOs documentados e autenticação JWT na interface.</td>
     </tr>
@@ -290,7 +294,7 @@ Quem está chegando agora pode seguir esta ordem, que acompanha a construção d
 2. **Controller**, **DTO**, **Entities** e **Repository**, que formam o núcleo da API.
 3. **Validation** e **Exceções**, para deixar as entradas e os erros sob controle.
 4. **Spring Security**, começando pelos fundamentos e avançando até o JWT.
-5. **Flyway**, **Swagger** e as demais dependências, conforme a necessidade do projeto.
+5. **Flyway**, **H2**, **Swagger** e as demais dependências, conforme a necessidade do projeto.
 
 ---
 
@@ -308,6 +312,7 @@ java-annotations/
 │   ├── dependencias/
 │   │   ├── actuator/
 │   │   ├── automacao/
+│   │   ├── banco-de-dados/
 │   │   ├── cache-redis/
 │   │   ├── email/
 │   │   ├── flyway/
