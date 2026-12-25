@@ -152,6 +152,10 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
       <td>Versionamento do banco com migrations, nomenclatura, baseline para bancos existentes e uso em produção.</td>
     </tr>
     <tr>
+      <td><a href="spring/dependencias/banco-de-dados/h2.md"><b>H2 Database</b></a></td>
+      <td>Banco em memória e em arquivo, console H2 e testes com JPA.</td>
+    </tr>
+    <tr>
       <td><a href="spring/dependencias/swagger/swagger.md"><b>Swagger e OpenAPI</b></a></td>
       <td>Documentação com springdoc, schemas, DTOs documentados e autenticação JWT na interface.</td>
     </tr>
@@ -166,6 +170,38 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
     <tr>
       <td><a href="spring/dependencias/gerando-arquivos/spring-pdf.md"><b>Geração de PDF</b></a></td>
       <td>OpenPDF, iText e JasperReports, licenças, comparativo entre as opções e entrega do arquivo pelo Controller.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dto/mapstruct.md"><b>MapStruct</b></a></td>
+      <td>Conversão entre entidade e DTO gerada na compilação.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dependencias/spring-ai/spring-ai.md"><b>Spring AI</b></a></td>
+      <td>ChatClient, ferramentas, memória, RAG, MCP e agentes.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dependencias/langchain4j/langchain4j.md"><b>LangChain4j</b></a></td>
+      <td>AI Services, ferramentas, RAG e agentes.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dependencias/automacao/automacao.md"><b>Automação</b></a></td>
+      <td>Eventos, agendamento, Spring Batch e Quartz.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dependencias/actuator/actuator.md"><b>Actuator</b></a></td>
+      <td>Monitoramento da aplicação.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dependencias/logs/spring-log.md"><b>Logs</b></a></td>
+      <td>Registro de eventos da aplicação.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/dependencias/cache-redis/spring-cache-redis.md"><b>Cache com Redis</b></a></td>
+      <td>Cache no Spring usando Redis.</td>
+    </tr>
+    <tr>
+      <td><a href="spring/env/dotenv.md"><b>Variáveis de ambiente</b></a></td>
+      <td>Arquivo <code>.env</code> e configuração.</td>
     </tr>
   </tbody>
 </table>
@@ -195,6 +231,59 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
   </tbody>
 </table>
 
+### Java
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Guia</th>
+      <th align="left">O que cobre</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="java/java-intermediario/generics.md"><b>Generics</b></a></td>
+      <td>Tipos parametrizados.</td>
+    </tr>
+    <tr>
+      <td><a href="java/java-intermediario/lambdas.md"><b>Lambdas</b></a></td>
+      <td>Expressões lambda.</td>
+    </tr>
+    <tr>
+      <td><a href="java/java-intermediario/streams.md"><b>Streams</b></a></td>
+      <td>API de Streams.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/strings/explicacao-string.md"><b>String</b></a></td>
+      <td>Como a classe funciona.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/strings/metodos-string.md"><b>Métodos de String</b></a></td>
+      <td>Referência dos métodos.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/strings/explicacao-stringbuilder.md"><b>StringBuilder</b></a></td>
+      <td>Como a classe funciona.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/strings/metodos-stringbuilder.md"><b>Métodos de StringBuilder</b></a></td>
+      <td>Referência dos métodos.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/strings/regex.md"><b>Regex</b></a></td>
+      <td>Expressões regulares.</td>
+    </tr>
+    <tr>
+      <td><a href="java/threads/resumo-threads.md"><b>Threads</b></a></td>
+      <td>Resumo sobre threads.</td>
+    </tr>
+    <tr>
+      <td><a href="java/threads/vitual-threads.md"><b>Virtual threads</b></a></td>
+      <td>Threads virtuais.</td>
+    </tr>
+  </tbody>
+</table>
+
 ---
 
 ## Por onde começar
@@ -205,7 +294,7 @@ Quem está chegando agora pode seguir esta ordem, que acompanha a construção d
 2. **Controller**, **DTO**, **Entities** e **Repository**, que formam o núcleo da API.
 3. **Validation** e **Exceções**, para deixar as entradas e os erros sob controle.
 4. **Spring Security**, começando pelos fundamentos e avançando até o JWT.
-5. **Flyway**, **Swagger** e as demais dependências, conforme a necessidade do projeto.
+5. **Flyway**, **H2**, **Swagger** e as demais dependências, conforme a necessidade do projeto.
 
 ---
 
@@ -213,32 +302,34 @@ Quem está chegando agora pode seguir esta ordem, que acompanha a construção d
 
 ```text
 java-annotations/
+├── java/
+│   ├── classes/strings/
+│   ├── java-intermediario/
+│   └── threads/
 ├── spring/
 │   ├── arquivos-importantes/
-│   │   └── arquivos-resumo.md
 │   ├── controller/
-│   │   ├── controller.md
-│   │   └── mecontroller.md
+│   ├── dependencias/
+│   │   ├── actuator/
+│   │   ├── automacao/
+│   │   ├── banco-de-dados/
+│   │   ├── cache-redis/
+│   │   ├── email/
+│   │   ├── flyway/
+│   │   ├── gerando-arquivos/
+│   │   ├── langchain4j/
+│   │   ├── logs/
+│   │   ├── lombok/
+│   │   ├── security/
+│   │   ├── spring-ai/
+│   │   ├── swagger/
+│   │   └── validation/
 │   ├── dto/
-│   │   └── dto.md
 │   ├── entity/
-│   │   └── entidades.md
+│   ├── env/
 │   ├── repository/
-│   │   ├── repository.md
-│   │   └── paginacao-ordenacao.md
-│   ├── spring-exceptions/
-│   │   └── spring-exceptions.md
 │   ├── requisicoes/
-│   │   ├── requisicoes.md
-│   │   └── requisicoes-spring.md
-│   └── dependencias/
-│       ├── email/
-│       ├── flyway/
-│       ├── gerando-arquivos/
-│       ├── lombok/
-│       ├── security/
-│       ├── swagger/
-│       └── validation/
+│   └── spring-exceptions/
 └── README.md
 ```
 
