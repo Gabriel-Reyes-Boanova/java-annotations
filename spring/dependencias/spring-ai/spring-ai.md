@@ -5,7 +5,7 @@
 ![Spring AI](https://img.shields.io/badge/Spring%20AI-2.1-blue)
 ![Status](https://img.shields.io/badge/status-estudo-blue)
 
-> Este guia explica o **Spring AI**: para que serve, como conversar com um modelo, receber objetos Java, deixar o modelo chamar seus métodos, manter a memória da conversa, responder com base em documentos (RAG) e usar o MCP.
+> Este guia explica o **Spring AI**: para que serve, como conversar com um modelo, receber objetos Java, deixar o modelo chamar seus métodos, manter a memória da conversa, responder com base em documentos (RAG) e usar o MCP. Alguns pontos usam [generics](../../../java/java-intermediario/generics.md), [lambdas](../../../java/java-intermediario/lambdas.md) e [streams](../../../java/java-intermediario/streams.md).
 
 ## Sumário
 
@@ -20,6 +20,8 @@
 - [Embeddings e RAG](#embeddings-e-rag)
 - [MCP](#mcp)
 - [Exemplo completo explicado](#exemplo-completo-explicado)
+- [Services na prática](#services-na-prática)
+- [Construindo agentes](#construindo-agentes)
 - [Erros comuns ao executar](#erros-comuns-ao-executar)
 - [Armadilhas comuns](#armadilhas-comuns)
 - [Boas práticas](#boas-práticas)
@@ -214,7 +216,7 @@ Chamado chamado = chatClient.prompt()
 
 ### Listas: os generics em ação
 
-`List<Chamado>.class` não existe por causa do *type erasure*. A solução é a mesma vista no [guia de generics](generics.md):
+`List<Chamado>.class` não existe por causa do *type erasure*. A solução é a mesma vista no [guia de generics](../../../java/java-intermediario/generics.md):
 
 ```java
 List<Chamado> chamados = chatClient.prompt()
@@ -541,6 +543,170 @@ Exemplo de saída (**ilustrativa**: o texto muda a cada execução e de um model
 
 ---
 
+## Services na prática
+
+Deixe o **controller** só com HTTP e coloque o `ChatClient` em **services**.
+
+### Triagem de chamados
+
+```java
+@Service
+class TriagemService {
+    private final ChatClient chat;
+    private final ChamadoRepository repository;
+
+    TriagemService(ChatClient.Builder builder, ChamadoRepository repository) {
+        this.chat = builder.defaultSystem("Você classifica chamados de uma loja.").build();
+        this.repository = repository;
+    }
+
+    public Chamado abrir(String texto) {
+        Triagem t = chat.prompt()
+                .user(u -> u.text("Classifique: {texto}").param("texto", texto))
+                .call()
+                .entity(Triagem.class);
+        if (t == null || t.categoria() == null) {
+            throw new IllegalStateException("Classificação inválida");
+        }
+        return repository.save(new Chamado(t.categoria(), t.urgente(), t.resumo()));
+    }
+}
+```
+
+### Descrição de produto (marketplace)
+
+```java
+@Service
+class DescricaoService {
+    private final ChatClient chat;
+    DescricaoService(ChatClient.Builder builder) { this.chat = builder.build(); }
+
+    public String gerar(String nome, String caracteristicas) {
+        return chat.prompt()
+                .user(u -> u.text("""
+                        Escreva uma descrição de até 60 palavras para o produto {nome}.
+                        Use somente estas características: {itens}
+                        """)
+                        .param("nome", nome)
+                        .param("itens", caracteristicas))
+                .call()
+                .content();
+    }
+}
+```
+
+### Perguntas sobre documentos (RAG)
+
+```java
+@Service
+class RegulamentoService {
+    private final ChatClient chat;
+
+    RegulamentoService(ChatClient.Builder builder, VectorStore store) {
+        this.chat = builder
+                .defaultSystem("Responda só com base no contexto. Se não souber, diga que não sabe.")
+                .defaultAdvisors(QuestionAnswerAdvisor.builder(store).build())
+                .build();
+    }
+
+    public String perguntar(String pergunta) {
+        return chat.prompt().user(pergunta).call().content();
+    }
+}
+```
+
+### Ferramenta usando um service real
+
+```java
+@Component
+class EstoqueTools {
+    private final ProdutoRepository repository;
+    EstoqueTools(ProdutoRepository repository) { this.repository = repository; }
+
+    @Tool(description = "Consulta a quantidade em estoque de um produto")
+    int estoque(@ToolParam(description = "Código do produto") String sku) {
+        return repository.findBySku(sku).map(Produto::getQuantidade).orElse(0);
+    }
+}
+```
+
+### Lendo uma imagem
+
+Exige um modelo com suporte a visão.
+
+```java
+String dados = chat.prompt()
+        .user(u -> u.text("Qual o valor total desta nota?")
+                    .media(MimeTypeUtils.IMAGE_PNG, new ClassPathResource("nota.png")))
+        .call()
+        .content();
+```
+
+---
+
+## Construindo agentes
+
+Um **agente** é um modelo que usa ferramentas em um ciclo até cumprir um objetivo.
+
+```java
+@Service
+class AgenteAtendimento {
+    private final ChatClient chat;
+
+    AgenteAtendimento(ChatClient.Builder builder, PedidoTools pedidos, EstoqueTools estoque) {
+        this.chat = builder
+                .defaultSystem("""
+                        Você resolve problemas de clientes.
+                        Consulte pedidos e estoque antes de responder.
+                        Se faltar informação, pergunte.
+                        """)
+                .defaultTools(pedidos, estoque)
+                .build();
+    }
+
+    public String resolver(String problema) {
+        return chat.prompt().user(problema).call().content();
+    }
+}
+```
+
+### Fluxo em etapas (o Java controla a ordem)
+
+```java
+@Service
+class RespostaReclamacaoService {
+    private final ChatClient chat;
+    RespostaReclamacaoService(ChatClient.Builder builder) { this.chat = builder.build(); }
+
+    public String responder(String reclamacao) {
+        String rascunho = pedir("Escreva uma resposta para: ", reclamacao);
+        return pedir("Deixe o texto educado e curto: ", rascunho);
+    }
+
+    private String pedir(String instrucao, String texto) {
+        return chat.prompt().user(instrucao + texto).call().content();
+    }
+}
+```
+
+### Roteamento
+
+```java
+public String atender(String mensagem) {
+    Triagem t = chat.prompt().user("Classifique: " + mensagem).call().entity(Triagem.class);
+    return switch (t.categoria()) {
+        case DEFEITO -> suporte.resolver(mensagem);
+        case ENTREGA -> logistica.resolver(mensagem);
+        default -> geral.resolver(mensagem);
+    };
+}
+```
+
+> [!TIP]
+> Prefira o fluxo controlado em Java quando as etapas são conhecidas: é mais fácil de testar e mais barato. Para comparar, veja o [guia de LangChain4j](../langchain4j/langchain4j.md).
+
+---
+
 ## Erros comuns ao executar
 
 | Sintoma | Causa provável | O que fazer |
@@ -606,6 +772,6 @@ void apagar(Long id) { repository.deleteById(id); }      // sem permissão nem c
 - [Spring AI: Sessions (tutorial)](https://docs.spring.io/spring-ai/reference/tutorials/sessions.html)
 - [Novidades do Spring AI 2.1](https://spring.io/blog/2026/11/20/spring-ai-2-1-0-GA-available-now/)
 - [Ollama](https://ollama.com)
-- [Guia deste repositório: Generics em Java](generics.md)
-- [Guia deste repositório: Expressões Lambda em Java](lambdas.md)
-- [Guia deste repositório: Streams em Java](streams.md)
+- [Guia deste repositório: Generics em Java](../../../java/java-intermediario/generics.md)
+- [Guia deste repositório: Expressões Lambda em Java](../../../java/java-intermediario/lambdas.md)
+- [Guia deste repositório: Streams em Java](../../../java/java-intermediario/streams.md)
