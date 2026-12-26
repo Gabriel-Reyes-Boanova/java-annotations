@@ -1,3 +1,5 @@
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=140&section=header&text=Spring%20AI&fontColor=ffffff&fontSize=34" />
+
 # Spring AI
 
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
@@ -22,6 +24,7 @@
 - [Exemplo completo explicado](#exemplo-completo-explicado)
 - [Services na prática](#services-na-prática)
 - [Construindo agentes](#construindo-agentes)
+- [Mapa do Spring AI](#mapa-do-spring-ai)
 - [Erros comuns ao executar](#erros-comuns-ao-executar)
 - [Armadilhas comuns](#armadilhas-comuns)
 - [Boas práticas](#boas-práticas)
@@ -707,6 +710,15 @@ public String atender(String mensagem) {
 
 ---
 
+## Mapa do Spring AI
+
+```mermaid
+flowchart LR
+    C[Controller] --> S[Service] --> CC[ChatClient] --> M[Modelo]
+    CC <--> T[Ferramentas]
+    CC <--> R[(VectorStore)]
+```
+
 ## Erros comuns ao executar
 
 | Sintoma | Causa provável | O que fazer |
@@ -775,3 +787,5 @@ void apagar(Long id) { repository.deleteById(id); }      // sem permissão nem c
 - [Guia deste repositório: Generics em Java](../../../java/java-intermediario/generics.md)
 - [Guia deste repositório: Expressões Lambda em Java](../../../java/java-intermediario/lambdas.md)
 - [Guia deste repositório: Streams em Java](../../../java/java-intermediario/streams.md)
+
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=90&section=footer" />

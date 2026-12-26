@@ -1,3 +1,5 @@
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=140&section=header&text=MapStruct%20no%20Spring%20Boot%3A%20mapeando%20entidade%20e%20DTO&fontColor=ffffff&fontSize=34" />
+
 #  MapStruct no Spring Boot: mapeando entidade e DTO
 
 ![Java](https://img.shields.io/badge/Java-17%2B-orange?logo=openjdk&logoColor=white)
@@ -13,11 +15,14 @@ Guia prático sobre **MapStruct**: como ele gera o código que converte entidade
 - [Passo a passo](#passo-a-passo)
 - [Recursos do @Mapping](#recursos-do-mapping)
 - [Objetos aninhados e listas](#objetos-aninhados-e-listas)
-- [Atualização: PUT e PATCH](#-atualização-put-e-patch)
-- [Testando o mapper](#-testando-o-mapper)
-- [Erros comuns](#-erros-comuns)
-- [Boas práticas](#-boas-práticas)
-- [Referências](#-referências)
+- [Atualização: PUT e PATCH](#atualização-put-e-patch)
+- [Testando o mapper](#testando-o-mapper)
+- [Erros comuns](#erros-comuns)
+- [Boas práticas](#boas-práticas)
+- [Referências](#referências)
+- [Por dentro do código gerado](#por-dentro-do-código-gerado)
+- [Convertendo enums](#convertendo-enums)
+- [Várias origens](#várias-origens)
 
 ## O que é MapStruct?
 
@@ -227,3 +232,41 @@ Esse teste vale para mappers sem `uses`. Com dependências, suba o contexto do S
 
 - [MapStruct: documentação oficial](https://mapstruct.org/documentation/stable/reference/html/)
 - [Guia de DTO](dto.md)
+
+## Por dentro do código gerado
+
+Para o `toResponse`, o MapStruct escreve algo parecido com isto (simplificado):
+
+```java
+public EmployeeResponse toResponse(Employee employee) {
+    if (employee == null) return null;
+    String departmentName = employee.getDepartment() == null
+            ? null : employee.getDepartment().getName();
+    return new EmployeeResponse(employee.getId(), employee.getName(),
+            employee.getEmail(), departmentName);
+}
+```
+
+É Java comum: sem reflexão, e dá para depurar.
+
+## Convertendo enums
+
+```java
+enum StatusEntidade { ATIVO, INATIVO }
+enum StatusDto { ATIVO, DESLIGADO }
+
+@ValueMapping(source = "INATIVO", target = "DESLIGADO")
+StatusDto converter(StatusEntidade status);
+```
+
+## Várias origens
+
+```java
+@Mapping(target = "departmentName", source = "department.name")
+@Mapping(target = "id", source = "employee.id")
+@Mapping(target = "name", source = "employee.name")
+@Mapping(target = "email", source = "employee.email")
+EmployeeResponse juntar(Employee employee, Department department);
+```
+
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=90&section=footer" />

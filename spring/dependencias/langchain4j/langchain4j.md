@@ -1,3 +1,5 @@
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=140&section=header&text=LangChain4j%3A%20services%20e%20agentes&fontColor=ffffff&fontSize=34" />
+
 # LangChain4j: services e agentes
 
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
@@ -18,6 +20,9 @@
 - [RAG](#rag)
 - [Construindo services](#construindo-services)
 - [Construindo agentes](#construindo-agentes)
+- [Como uma chamada funciona](#como-uma-chamada-funciona)
+- [Escrevendo bons prompts](#escrevendo-bons-prompts)
+- [Qual recurso usar](#qual-recurso-usar)
 - [Erros comuns](#erros-comuns)
 - [Boas práticas](#boas-práticas)
 - [Referências](#referências)
@@ -271,6 +276,40 @@ String resultado = supervisor.invoke("Cliente diz que o produto chegou quebrado"
 | Condicional | Alta | Roteamento |
 | Supervisor | Baixa | Caminho desconhecido |
 
+## Como uma chamada funciona
+
+```mermaid
+sequenceDiagram
+    Service->>AI Service: classificar(texto)
+    AI Service->>Modelo: prompt e formato esperado
+    Modelo-->>AI Service: resposta
+    AI Service-->>Service: record Triagem
+```
+
+## Escrevendo bons prompts
+
+```java
+@SystemMessage("""
+        Você é o atendente de uma loja de eletrônicos.
+        Regras:
+        - responda em português, em até 3 frases;
+        - não invente prazos nem preços;
+        - se não souber, diga que vai encaminhar para uma pessoa.
+        """)
+String responder(@UserMessage String pergunta);
+```
+
+Diga o papel, as regras e o que fazer quando faltar informação. O prompt orienta, mas **não garante**: regras importantes precisam ser conferidas no Java.
+
+## Qual recurso usar
+
+| Necessidade | Recurso |
+|---|---|
+| Gerar ou classificar texto | AI Service |
+| Consultar dados atuais | Ferramenta |
+| Responder com base em documentos | RAG |
+| Várias etapas | Agentes |
+
 ## Erros comuns
 
 | Sintoma | Causa provável |
@@ -293,3 +332,5 @@ String resultado = supervisor.invoke("Cliente diz que o produto chegou quebrado"
 - [LangChain4j: documentação](https://docs.langchain4j.dev)
 - [LangChain4j para Spring Boot](https://github.com/langchain4j/langchain4j-spring)
 - [Agentes (tutorial)](https://github.com/langchain4j/langchain4j/blob/main/docs/docs/tutorials/agents.md)
+
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=90&section=footer" />
