@@ -1,3 +1,5 @@
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=140&section=header&text=Automa%C3%A7%C3%A3o%20no%20Spring%20Boot&fontColor=ffffff&fontSize=34" />
+
 # Automação no Spring Boot
 
 ![Java](https://img.shields.io/badge/Java-21-orange?logo=openjdk&logoColor=white)
@@ -17,6 +19,7 @@
 - [Exemplo completo 1: pedidos que expiram](#exemplo-completo-1-pedidos-que-expiram)
 - [Exemplo completo 2: importar CSV com Spring Batch](#exemplo-completo-2-importar-csv-com-spring-batch)
 - [Horários criados pelo usuário: Quartz](#horários-criados-pelo-usuário-quartz)
+- [Mapa da automação](#mapa-da-automação)
 - [Erros comuns](#erros-comuns)
 - [Boas práticas](#boas-práticas)
 - [Referências](#referências)
@@ -550,6 +553,17 @@ No Quartz, um `cron` de dias úteis usa `?` no dia do mês: `0 0 8 ? * MON-FRI`.
 
 ---
 
+## Mapa da automação
+
+```mermaid
+flowchart LR
+    H[Horário] --> S[Service com a regra]
+    E[Evento] --> S
+    I[Inicialização] --> S
+    S --> B[(Banco)]
+    S --> N[Notificação]
+```
+
 ## Erros comuns
 
 | Sintoma | Causa | Solução |
@@ -575,3 +589,5 @@ No Quartz, um `cron` de dias úteis usa `?` no dia do mês: `0 0 8 ? * MON-FRI`.
 - [Spring: eventos](https://docs.spring.io/spring-framework/reference/core/beans/context-introduction.html)
 - [Spring Batch](https://docs.spring.io/spring-batch/reference/)
 - [Quartz](https://www.quartz-scheduler.org)
+
+<img width="100%" alt="" src="https://capsule-render.vercel.app/api?type=waving&color=0:0d1117,100:6db33f&height=90&section=footer" />
