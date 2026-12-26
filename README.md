@@ -64,6 +64,10 @@ Os guias seguem o caminho percorrido por uma requisição dentro de uma API Spri
   </thead>
   <tbody>
     <tr>
+      <td><a href="spring/fundamentos/fundamentos-spring.md"><b>Fundamentos do Spring</b></a></td>
+      <td>IoC, injeção de dependência, beans e profiles.</td>
+    </tr>
+    <tr>
       <td><a href="spring/controller/controller.md"><b>Controller</b></a></td>
       <td>Métodos HTTP, códigos de status, <code>ResponseEntity</code>, <code>@RestController</code>, tratamento de erros e como testar.</td>
     </tr>
@@ -242,6 +246,26 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
   </thead>
   <tbody>
     <tr>
+      <td><a href="java/fundamentos/poo.md"><b>POO</b></a></td>
+      <td>Classes, interfaces, herança, polimorfismo, records e enums.</td>
+    </tr>
+    <tr>
+      <td><a href="java/collections/collections.md"><b>Collections</b></a></td>
+      <td>List, Set, Map e os métodos da classe Collections.</td>
+    </tr>
+    <tr>
+      <td><a href="java/collections/comparator.md"><b>Comparator</b></a></td>
+      <td>Ordenação personalizada e seus métodos.</td>
+    </tr>
+    <tr>
+      <td><a href="java/optional/optional.md"><b>Optional</b></a></td>
+      <td>Como tratar valores que podem não existir.</td>
+    </tr>
+    <tr>
+      <td><a href="java/excecoes/excecoes.md"><b>Exceções em Java</b></a></td>
+      <td>Checked, unchecked e try-with-resources.</td>
+    </tr>
+    <tr>
       <td><a href="java/java-intermediario/generics.md"><b>Generics</b></a></td>
       <td>Tipos parametrizados.</td>
     </tr>
@@ -281,6 +305,72 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
       <td><a href="java/threads/vitual-threads.md"><b>Virtual threads</b></a></td>
       <td>Threads virtuais.</td>
     </tr>
+    <tr>
+      <td><a href="java/fundamentos/relacionamentos.md"><b>Relacionamentos</b></a></td>
+      <td>Associação, agregação e composição.</td>
+    </tr>
+    <tr>
+      <td><a href="java/exercicios/exercicios-poo.md"><b>Exercícios de POO</b></a></td>
+      <td>Desafios com dicas.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Testes
+
+Todas as ferramentas de teste em um só lugar.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Guia</th>
+      <th align="left">O que cobre</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="spring/testes/testes.md"><b>Testes</b></a></td>
+      <td>JUnit, Mockito, MockMvc e Testcontainers.</td>
+    </tr>
+  </tbody>
+</table>
+
+### Boas práticas e arquitetura
+
+Valem para Java e para Spring.
+
+<table>
+  <thead>
+    <tr>
+      <th align="left">Guia</th>
+      <th align="left">O que cobre</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><a href="boas-praticas/solid.md"><b>SOLID</b></a></td>
+      <td>Os cinco princípios com exemplos.</td>
+    </tr>
+    <tr>
+      <td><a href="boas-praticas/clean-code.md"><b>Clean Code</b></a></td>
+      <td>Nomes, métodos, comentários, DRY, KISS e YAGNI.</td>
+    </tr>
+    <tr>
+      <td><a href="boas-praticas/design-patterns.md"><b>Design Patterns</b></a></td>
+      <td>Strategy, Factory, Builder e Adapter.</td>
+    </tr>
+    <tr>
+      <td><a href="boas-praticas/arquitetura.md"><b>Arquitetura</b></a></td>
+      <td>Camadas, por funcionalidade e hexagonal.</td>
+    </tr>
+    <tr>
+      <td><a href="boas-praticas/acoplamento-coesao.md"><b>Acoplamento e coesão</b></a></td>
+      <td>Como organizar dependências.</td>
+    </tr>
+    <tr>
+      <td><a href="boas-praticas/refatoracao.md"><b>Refatoração</b></a></td>
+      <td>Separando uma God Class.</td>
+    </tr>
   </tbody>
 </table>
 
@@ -288,13 +378,15 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
 
 ## Por onde começar
 
-Quem está chegando agora pode seguir esta ordem, que acompanha a construção de uma API do zero:
+Quem está chegando agora pode seguir esta ordem:
 
-1. **Arquivos importantes**, para entender a estrutura do projeto e a configuração.
-2. **Controller**, **DTO**, **Entities** e **Repository**, que formam o núcleo da API.
-3. **Validation** e **Exceções**, para deixar as entradas e os erros sob controle.
-4. **Spring Security**, começando pelos fundamentos e avançando até o JWT.
-5. **Flyway**, **H2**, **Swagger** e as demais dependências, conforme a necessidade do projeto.
+1. **POO**, **Collections**, **Comparator**, **Optional** e **Exceções em Java**, a base da linguagem.
+2. **Lambdas**, **Streams** e **Generics**.
+3. **Fundamentos do Spring** e **Arquivos importantes**.
+4. **Controller**, **DTO**, **Entities** e **Repository**, o núcleo da API.
+5. **Validation**, **Exceções no Spring** e **Testes**.
+6. **SOLID**, **Clean Code** e **Arquitetura**.
+7. **Spring Security** e as demais dependências, conforme o projeto.
 
 ---
 
@@ -302,9 +394,15 @@ Quem está chegando agora pode seguir esta ordem, que acompanha a construção d
 
 ```text
 java-annotations/
+├── boas-praticas/
 ├── java/
 │   ├── classes/strings/
+│   ├── collections/
+│   ├── excecoes/
+│   ├── exercicios/
+│   ├── fundamentos/
 │   ├── java-intermediario/
+│   ├── optional/
 │   └── threads/
 ├── spring/
 │   ├── arquivos-importantes/
@@ -327,9 +425,11 @@ java-annotations/
 │   ├── dto/
 │   ├── entity/
 │   ├── env/
+│   ├── fundamentos/
 │   ├── repository/
 │   ├── requisicoes/
-│   └── spring-exceptions/
+│   ├── spring-exceptions/
+│   └── testes/
 └── README.md
 ```
 
