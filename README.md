@@ -298,6 +298,30 @@ Do primeiro login em memória até tokens JWT e provedores de identidade, em ord
       <td>Expressões regulares.</td>
     </tr>
     <tr>
+      <td><a href="java/classes/wrappers/explicacao-wrappers.md"><b>Wrappers</b></a></td>
+      <td>As oito classes, onde são usadas, autoboxing, cache e armadilhas.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/wrappers/metodos-wrappers.md"><b>Métodos dos Wrappers</b></a></td>
+      <td>Referência dos métodos.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/datas-horas/explicacao-datas-horas.md"><b>Datas e horários</b></a></td>
+      <td>API <code>java.time</code>, qual classe usar, API antiga e mapeamento com JPA.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/datas-horas/metodos-datas-horas.md"><b>Métodos de datas e horários</b></a></td>
+      <td>Referência dos métodos.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/localizacao/explicacao-localizacao.md"><b>Localização</b></a></td>
+      <td>Internacionalização, <code>Locale</code>, arquivos de mensagens e uso no Spring Boot.</td>
+    </tr>
+    <tr>
+      <td><a href="java/classes/localizacao/metodos-localizacao.md"><b>Métodos de localização</b></a></td>
+      <td>Referência dos métodos.</td>
+    </tr>
+    <tr>
       <td><a href="java/threads/resumo-threads.md"><b>Threads</b></a></td>
       <td>Resumo sobre threads.</td>
     </tr>
@@ -380,7 +404,7 @@ Valem para Java e para Spring.
 
 Quem está chegando agora pode seguir esta ordem:
 
-1. **POO**, **Collections**, **Comparator**, **Optional** e **Exceções em Java**, a base da linguagem.
+1. **POO**, **Wrappers**, **Collections**, **Comparator**, **Optional** e **Exceções em Java**, a base da linguagem.
 2. **Lambdas**, **Streams** e **Generics**.
 3. **Fundamentos do Spring** e **Arquivos importantes**.
 4. **Controller**, **DTO**, **Entities** e **Repository**, o núcleo da API.
@@ -396,7 +420,11 @@ Quem está chegando agora pode seguir esta ordem:
 java-annotations/
 ├── boas-praticas/
 ├── java/
-│   ├── classes/strings/
+│   ├── classes/
+│   │   ├── datas-horas/
+│   │   ├── localizacao/
+│   │   ├── strings/
+│   │   └── wrappers/
 │   ├── collections/
 │   ├── excecoes/
 │   ├── exercicios/
